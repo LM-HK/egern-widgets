@@ -1,9 +1,13 @@
 name: 腾讯体育去开屏
-description: 只去除腾讯体育开屏广告。实测开屏走 sports.ssp.qq.com/app（社区旧规则的 news.ssp.qq.com 已不对）。已缓存的开屏需清缓存或重装 App 才会消失。
+description: 只去除腾讯体育开屏广告。抓包显示开屏不走 HTTP 请求，启动时最先解析 aikunapp.com（QUIC），故改为屏蔽该域名测试；若 App 出现功能异常请删掉本模块并告知。已缓存的开屏需清缓存或重装 App 才会消失。
 author: "小明（原作者：奶思）"
 homepage: https://github.com/fmz200/wool_scripts
 rules:
-  # 腾讯体育广告 SSP 开屏接口（抓包实测）
+  # 启动时最先解析的域名（QUIC，抓包三次均在开屏前出现）
+  - domain_suffix:
+      match: "aikunapp.com"
+      policy: REJECT
+  # 腾讯体育广告 SSP 开屏接口（抓包实测，返回常为空，保留作辅助）
   - url_regex:
       match: "^https?://sports\\.ssp\\.qq\\.com/app"
       policy: REJECT
