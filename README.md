@@ -49,3 +49,7 @@ https://raw.githubusercontent.com/LM-HK/egern-widgets/main/weather-wdg-glass.yam
 ## 久事体育去广告
 
 https://raw.githubusercontent.com/LM-HK/egern-widgets/main/juss-sports-adblock.yaml
+
+## 中国电信去广告
+
+https://raw.githubusercontent.com/LM-HK/egern-widgets/main/china-telecom-adblock.yaml

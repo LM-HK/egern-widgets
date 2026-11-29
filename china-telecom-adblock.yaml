@@ -1,0 +1,38 @@
+name: 中国电信去广告
+description: 去除中国电信 App 与掌厅开屏广告。原版 rewrites 段在 Egern 模块里不生效，已改成 rules 拦截。已缓存的开屏需清缓存或重装 App 才会消失。
+author: "小明（原作者：奶思 · Egern adaptation: ErrBin）"
+homepage: https://github.com/fmz200/wool_scripts
+icon: https://egern.pages.dev/assets/icons/fmz200/wool_scripts/Loon/plugin/split/partZ/ChinaTelecom.webp
+rules:
+  - domain:
+      match: ad.21cn.com
+      policy: REJECT
+  - domain:
+      match: ad.k.21cn.com
+      policy: REJECT
+  - domain:
+      match: admarket.21cn.com
+      policy: REJECT
+  - domain:
+      match: adshows.21cn.com
+      policy: REJECT
+  - ip_cidr:
+      match: 122.229.8.47/32
+      policy: REJECT
+      no_resolve: true
+  - ip_cidr:
+      match: 122.229.29.89/32
+      policy: REJECT
+      no_resolve: true
+  # 中国电信 App 开屏接口（原版用 rewrites 段返回 404，Egern 模块不认该键，改成 rules 拦截）
+  - url_regex:
+      match: "^https?://cloud\\.189\\.cn/include/splash/"
+      policy: REJECT
+  # 掌厅开屏动画（原版用 url_rewrites 跳转到不存在的地址，改成直接拦截）
+  - url_regex:
+      match: "^https?://zt-app\\.go189\\.cn/zt-app/welcome/.*[Aa]nimation"
+      policy: REJECT
+mitm:
+  hostnames:
+    - cloud.189.cn
+    - zt-app.go189.cn
