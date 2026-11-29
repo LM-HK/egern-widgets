@@ -53,3 +53,7 @@ https://raw.githubusercontent.com/LM-HK/egern-widgets/main/juss-sports-adblock.y
 ## 中国电信去广告
 
 https://raw.githubusercontent.com/LM-HK/egern-widgets/main/china-telecom-adblock.yaml
+
+## 高德地图去开屏
+
+https://raw.githubusercontent.com/LM-HK/egern-widgets/main/amap-splash-adblock.yaml

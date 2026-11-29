@@ -1,0 +1,18 @@
+name: 高德地图去开屏
+description: 只去除高德地图开屏广告，不动其他界面与功能。已缓存的开屏需清缓存或重装 App 才会消失。
+author: "小明（原作者：奶思 · Egern adaptation: ErrBin）"
+homepage: https://github.com/fmz200/wool_scripts
+icon: https://egern.pages.dev/assets/icons/fmz200/wool_scripts/Loon/plugin/split/partG/AutoNavi.webp
+rules:
+  # 高德开屏广告初始化接口（返回开屏广告配置）
+  - url_regex:
+      match: "^https?://m5\\.amap\\.com/ws/shield/dsp/app/startup/init"
+      policy: REJECT
+  # 阿里妈妈开屏广告接口
+  - url_regex:
+      match: "^https?://amap-aos-info-nogw\\.amap\\.com/ws/aos/alimama/splash_screen_rt"
+      policy: REJECT
+mitm:
+  hostnames:
+    - m5.amap.com
+    - amap-aos-info-nogw.amap.com
