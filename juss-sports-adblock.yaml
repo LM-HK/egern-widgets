@@ -35,6 +35,10 @@ rules:
       match: "tanx.com"
       policy: REJECT
   # 久事自家广告接口（需 MITM 才能按 URL 拦截）
+  # 开屏广告实测接口：jsapp.jussyun.com/jiushi-core/booth/v2-get/query-list-booth-resource?boothCode=open_advert
+  - url_regex:
+      match: "^https?://jsapp\\.jussyun\\.com/jiushi-core/booth/v2-get/query-list-booth-resource.*boothCode=open_advert"
+      policy: REJECT
   - url_regex:
       match: "^https?://[^/]*jusssportsvenue\\.com/api/common/advertising"
       policy: REJECT
@@ -55,6 +59,7 @@ rules:
       policy: REJECT
 mitm:
   hostnames:
+    - jsapp.jussyun.com
     - user.jusssportsvenue.com
     - '*.jusssports.com'
     - '*.juss.com'
