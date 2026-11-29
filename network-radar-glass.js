@@ -2743,7 +2743,8 @@ function servicePolicyCandidates(serviceId, category) {
     ],
 
     appleai: [
-      // Glass fork: 用户分组名就是 Apple-Intelligence，放最前面优先匹配
+      // Glass fork: 用户要走国内苹果 AI，DIRECT 放最前面，优先直连
+      "DIRECT",
       "Apple-Intelligence",
       "Apple Intelligence",
       "苹果 AI",
