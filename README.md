@@ -45,3 +45,7 @@ https://raw.githubusercontent.com/LM-HK/egern-widgets/main/vps-monitor-glass.yam
 ## 天气·晴雨
 
 https://raw.githubusercontent.com/LM-HK/egern-widgets/main/weather-wdg-glass.yaml
+
+## 久事体育去广告
+
+https://raw.githubusercontent.com/LM-HK/egern-widgets/main/juss-sports-adblock.yaml
