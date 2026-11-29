@@ -4,24 +4,55 @@ author: 小明
 dns: {}
 # 第三方广告 SDK 域名（纯广告域名，不影响正常功能）
 rules:
-  - DOMAIN-SUFFIX,pangle.cn,REJECT
-  - DOMAIN-SUFFIX,gdt.qq.com,REJECT
-  - DOMAIN-SUFFIX,e.qq.com,REJECT
-  - DOMAIN-SUFFIX,pos.baidu.com,REJECT
-  - DOMAIN-SUFFIX,mobads.baidu.com,REJECT
-  - DOMAIN-SUFFIX,sigmob.cn,REJECT
-  - DOMAIN-SUFFIX,sigmob.com,REJECT
-  - DOMAIN-SUFFIX,doubleclick.net,REJECT
-  - DOMAIN-SUFFIX,googlesyndication.com,REJECT
-  - DOMAIN-SUFFIX,tanx.com,REJECT
-# 久事自家广告接口（需 MITM 才能按 URL 拦截）
-rewrite:
-  - ^https?://[^/]*jusssportsvenue\.com/api/common/advertising url reject
-  - ^https?://[^/]*jusssportsvenue\.com/api/[^?]*advertis url reject
-  - ^https?://[^/]*juss[^/]*/api/[^?]*advertis url reject
-  - ^https?://[^/]*juss[^/]*/[^?]*splash url reject
-  - ^https?://[^/]*juss[^/]*/[^?]*launch-?ad url reject
-  - ^https?://[^/]*juss[^/]*/[^?]*open-?screen url reject
+  - domain_suffix:
+      match: "pangle.cn"
+      policy: REJECT
+  - domain_suffix:
+      match: "gdt.qq.com"
+      policy: REJECT
+  - domain_suffix:
+      match: "e.qq.com"
+      policy: REJECT
+  - domain_suffix:
+      match: "pos.baidu.com"
+      policy: REJECT
+  - domain_suffix:
+      match: "mobads.baidu.com"
+      policy: REJECT
+  - domain_suffix:
+      match: "sigmob.cn"
+      policy: REJECT
+  - domain_suffix:
+      match: "sigmob.com"
+      policy: REJECT
+  - domain_suffix:
+      match: "doubleclick.net"
+      policy: REJECT
+  - domain_suffix:
+      match: "googlesyndication.com"
+      policy: REJECT
+  - domain_suffix:
+      match: "tanx.com"
+      policy: REJECT
+  # 久事自家广告接口（需 MITM 才能按 URL 拦截）
+  - url_regex:
+      match: "^https?://[^/]*jusssportsvenue\\.com/api/common/advertising"
+      policy: REJECT
+  - url_regex:
+      match: "^https?://[^/]*jusssportsvenue\\.com/api/[^?]*advertis"
+      policy: REJECT
+  - url_regex:
+      match: "^https?://[^/]*juss[^/]*/api/[^?]*advertis"
+      policy: REJECT
+  - url_regex:
+      match: "^https?://[^/]*juss[^/]*/[^?]*splash"
+      policy: REJECT
+  - url_regex:
+      match: "^https?://[^/]*juss[^/]*/[^?]*launch-?ad"
+      policy: REJECT
+  - url_regex:
+      match: "^https?://[^/]*juss[^/]*/[^?]*open-?screen"
+      policy: REJECT
 mitm:
   hostnames:
     - user.jusssportsvenue.com
