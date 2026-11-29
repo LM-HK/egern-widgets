@@ -61,3 +61,7 @@ https://raw.githubusercontent.com/LM-HK/egern-widgets/main/amap-splash-adblock.y
 ## 腾讯体育去开屏
 
 https://raw.githubusercontent.com/LM-HK/egern-widgets/main/tencent-sports-splash-adblock.yaml
+
+## 图标合集 Ming Icons
+
+https://raw.githubusercontent.com/LM-HK/egern-widgets/main/ming-icons.json
