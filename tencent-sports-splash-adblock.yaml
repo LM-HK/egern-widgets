@@ -1,9 +1,13 @@
 name: 腾讯体育去开屏
-description: 只去除腾讯体育开屏广告。抓包显示开屏不走 HTTP 请求，启动时最先解析 aikunapp.com（QUIC），故改为屏蔽该域名测试；若 App 出现功能异常请删掉本模块并告知。已缓存的开屏需清缓存或重装 App 才会消失。
+description: 只去除腾讯体育开屏广告。抓包显示开屏不走 HTTP 请求；aikunapp.com 已实测无效，现改为同时屏蔽 iacc.qq.com 测试（启动时二进制协议，疑似广告通道）。若 App 出现功能异常或提示，请删掉本模块并告知。已缓存的开屏需清缓存或重装 App 才会消失。
 author: "小明（原作者：奶思）"
 homepage: https://github.com/fmz200/wool_scripts
 rules:
-  # 启动时最先解析的域名（QUIC，抓包三次均在开屏前出现）
+  # 启动时二进制协议（疑似广告通道），测试用
+  - domain_suffix:
+      match: "iacc.qq.com"
+      policy: REJECT
+  # 启动时最先解析的域名（QUIC，抓包三次均在开屏前出现；已实测无效，保留）
   - domain_suffix:
       match: "aikunapp.com"
       policy: REJECT
