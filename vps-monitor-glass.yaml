@@ -31,8 +31,8 @@ env_schema:
     default_value: 'true'
   TRAFFIC_LIMIT:
     name: 月流量限额 (GB)
-    description: 默认 3072（3TB）
-    default_value: '3072'
+    description: 默认 6000（6TB，后台显示 6000 GB）
+    default_value: '6000'
   RESET_DAY:
     name: 流量重置日
     description: 每月几号重置（1~31），需与 vnstat MonthRotate 一致

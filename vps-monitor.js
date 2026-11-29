@@ -50,7 +50,7 @@ function readConfig(ctx) {
     privateKey: String(env.SERVER_KEY || ''),
     name: String(env.WIDGET_NAME || 'RackNerd').trim(),
     maskIp: String(env.MASK_IP ?? 'true') !== 'false',
-    trafficLimitGB: Number(env.TRAFFIC_LIMIT) || 3072,
+    trafficLimitGB: Number(env.TRAFFIC_LIMIT) || 6000,
     resetDay: Number(env.RESET_DAY) || 22,
     expireDate: String(env.EXPIRE_DATE || '2027-11-21').trim(),
   };
