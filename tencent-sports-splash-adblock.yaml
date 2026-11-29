@@ -1,0 +1,17 @@
+name: 腾讯体育去开屏
+description: 只去除腾讯体育开屏广告。规则来自奶思的去广告合集。已缓存的开屏需清缓存或重装 App 才会消失。
+author: "小明（原作者：奶思）"
+homepage: https://github.com/fmz200/wool_scripts
+rules:
+  # 腾讯广告 SSP 开屏接口
+  - url_regex:
+      match: "^https?://news\\.ssp\\.qq\\.com/app"
+      policy: REJECT
+  # 已知开屏图片
+  - url_regex:
+      match: "^https?://sports3\\.gtimg\\.com/community/20cf93884470434eaf38b2e77ab7796a\\.png"
+      policy: REJECT
+mitm:
+  hostnames:
+    - news.ssp.qq.com
+    - sports3.gtimg.com

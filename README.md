@@ -57,3 +57,7 @@ https://raw.githubusercontent.com/LM-HK/egern-widgets/main/china-telecom-adblock
 ## 高德地图去开屏
 
 https://raw.githubusercontent.com/LM-HK/egern-widgets/main/amap-splash-adblock.yaml
+
+## 腾讯体育去开屏
+
+https://raw.githubusercontent.com/LM-HK/egern-widgets/main/tencent-sports-splash-adblock.yaml
