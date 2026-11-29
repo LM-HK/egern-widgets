@@ -5333,6 +5333,10 @@
     {
       "name": "VPS",
       "url": "https://raw.githubusercontent.com/ginibond/ginibond/main/Icons/airport/VPS.png"
+    },
+    {
+      "name": "花云",
+      "url": "https://raw.githubusercontent.com/ginibond/ginibond/main/Icons/airport/Flowercloud.png"
     }
   ]
 }
