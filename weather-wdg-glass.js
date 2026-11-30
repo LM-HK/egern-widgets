@@ -10,7 +10,7 @@
 
 const NS = 'qweather-sunrain:v2:'
 const DEFAULTS = {
-  location: '自动',
+  location: '惠山',
 }
 
 // ─── 农历与节气常量 ───
