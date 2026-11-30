@@ -65,3 +65,11 @@ https://raw.githubusercontent.com/LM-HK/egern-widgets/main/tencent-sports-splash
 ## 图标合集 Ming Icons
 
 https://raw.githubusercontent.com/LM-HK/egern-widgets/main/ming-icons.json
+
+## ginibond 图标集
+
+https://raw.githubusercontent.com/LM-HK/egern-widgets/main/ginibond-icons.json
+
+## mini icons
+
+https://raw.githubusercontent.com/LM-HK/egern-widgets/main/mini-icons.json
