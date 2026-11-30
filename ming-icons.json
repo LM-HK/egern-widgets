@@ -1,6 +1,6 @@
 {
   "name": "Ming Icons",
-  "description": "Jennie Icons + mini icons + ginibond 合并，另加久事体育、美团、小黄鸭与吹雪云。",
+  "description": "Jennie Icons + mini icons + ginibond 合并，另加久事体育、美团、小黄鸭、吹雪云、万年历与智慧苏州。",
   "icons": [
     {
       "name": "Amazon",
@@ -1169,6 +1169,22 @@
     {
       "name": "Chuixue",
       "url": "https://raw.githubusercontent.com/LM-HK/egern-widgets/main/chuixue.png"
+    },
+    {
+      "name": "万年历",
+      "url": "https://raw.githubusercontent.com/LM-HK/egern-widgets/main/wannianli.png"
+    },
+    {
+      "name": "Wannianli",
+      "url": "https://raw.githubusercontent.com/LM-HK/egern-widgets/main/wannianli.png"
+    },
+    {
+      "name": "智慧苏州",
+      "url": "https://raw.githubusercontent.com/LM-HK/egern-widgets/main/zhihui-suzhou.png"
+    },
+    {
+      "name": "Zhihui Suzhou",
+      "url": "https://raw.githubusercontent.com/LM-HK/egern-widgets/main/zhihui-suzhou.png"
     }
   ]
 }
