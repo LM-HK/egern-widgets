@@ -1,6 +1,6 @@
 {
   "name": "Ming Icons",
-  "description": "Jennie Icons + mini icons + ginibond 合并，另加久事体育与美团。",
+  "description": "Jennie Icons + mini icons + ginibond 合并，另加久事体育、美团、小黄鸭与吹雪云。",
   "icons": [
     {
       "name": "Amazon",
@@ -1153,6 +1153,22 @@
     {
       "name": "花云",
       "url": "https://raw.githubusercontent.com/ginibond/ginibond/main/Icons/airport/Flowercloud.png"
+    },
+    {
+      "name": "小黄鸭",
+      "url": "https://raw.githubusercontent.com/LM-HK/egern-widgets/main/duck-plane.png"
+    },
+    {
+      "name": "Duck",
+      "url": "https://raw.githubusercontent.com/LM-HK/egern-widgets/main/duck-plane.png"
+    },
+    {
+      "name": "吹雪云",
+      "url": "https://raw.githubusercontent.com/LM-HK/egern-widgets/main/chuixue.jpg"
+    },
+    {
+      "name": "Chuixue",
+      "url": "https://raw.githubusercontent.com/LM-HK/egern-widgets/main/chuixue.jpg"
     }
   ]
 }
