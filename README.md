@@ -70,6 +70,10 @@ https://raw.githubusercontent.com/LM-HK/egern-widgets/main/zhihui-suzhou-splash-
 
 https://raw.githubusercontent.com/LM-HK/egern-widgets/main/wannianli-splash-adblock.yaml
 
+## 12306去开屏（实验版）
+
+https://raw.githubusercontent.com/LM-HK/egern-widgets/main/12306-nosplash.yaml
+
 ## 图标合集 Ming Icons
 
 https://raw.githubusercontent.com/LM-HK/egern-widgets/main/ming-icons.json

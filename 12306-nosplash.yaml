@@ -1,0 +1,13 @@
+name: 12306去开屏（实验版）
+description: 实验版：开屏接口直接返回无广告，尝试让 App 跳过开屏直接进主界面。若开屏反而变长或 App 异常，换回 fmz200 原版 12306 模块即可。安装前先停用 fmz200 的 12306 模块，避免两个脚本同时拦截。
+author: "小明（原脚本作者：kokoryh）"
+scriptings:
+  - http_request:
+      name: "12306去开屏"
+      script_url: https://raw.githubusercontent.com/LM-HK/egern-widgets/main/12306-nosplash.js
+      timeout: 60
+      match: (?i:^https?:\/\/ad\.12306\.cn\/ad\/ser\/getAdList)
+      body_required: true
+mitm:
+  hostnames:
+    - ad.12306.cn
