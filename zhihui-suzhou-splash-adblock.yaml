@@ -1,0 +1,11 @@
+name: 智慧苏州去开屏
+description: 只去除智慧苏州开屏广告，不动其他功能。开屏配置接口 newapp2.szsmk.com/app/config/queryMainAd 拦截后 App 直接跳过开屏。已缓存的开屏需清缓存或重装 App 才会消失。
+author: "小明"
+rules:
+  # 智慧苏州开屏广告配置接口（返回 main_ad_list 开屏广告列表）
+  - url_regex:
+      match: "^https?://newapp2\\.szsmk\\.com/app/config/queryMainAd"
+      policy: REJECT
+mitm:
+  hostnames:
+    - newapp2.szsmk.com

@@ -1,0 +1,14 @@
+name: 万年历去开屏
+description: 拦截优路万年历的广告服务器，开屏广告随之去掉；同服务器的横幅广告也会一并消失，但不影响日历、天气、黄历等核心功能。已缓存的开屏需清缓存或重装 App 才会消失。
+author: "小明"
+rules:
+  # 优路万年历广告服务器
+  - domain_suffix:
+      match: "ad.51wnl.com"
+      policy: REJECT
+  - domain_suffix:
+      match: "ad.51wnl-cq.com"
+      policy: REJECT
+  - domain_suffix:
+      match: "adextra.51wnl-cq.com"
+      policy: REJECT

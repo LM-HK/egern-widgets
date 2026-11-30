@@ -62,6 +62,14 @@ https://raw.githubusercontent.com/LM-HK/egern-widgets/main/amap-splash-adblock.y
 
 https://raw.githubusercontent.com/LM-HK/egern-widgets/main/tencent-sports-splash-adblock.yaml
 
+## 智慧苏州去开屏
+
+https://raw.githubusercontent.com/LM-HK/egern-widgets/main/zhihui-suzhou-splash-adblock.yaml
+
+## 万年历去开屏
+
+https://raw.githubusercontent.com/LM-HK/egern-widgets/main/wannianli-splash-adblock.yaml
+
 ## 图标合集 Ming Icons
 
 https://raw.githubusercontent.com/LM-HK/egern-widgets/main/ming-icons.json
