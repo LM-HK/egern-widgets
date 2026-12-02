@@ -25,10 +25,18 @@
  * 资源类型为「免流流量」/ feePolicyName 匹配 /（免流）|畅视/
  * 例外：畅视快卡/畅视流量卡是套餐品牌，名里带“畅视”的国内流量叠加包算通用。
  *
+ * 服务密码自动登录（新增）：
+ * 在模块设置里填 CU_PHONE（手机号）+ CU_SERVICE_PASSWORD（服务密码），
+ * Cookie 失效时小组件自动用服务密码重登（login.htm，RSA 加密），不用再手动开 App 抓取。
+ * 不填密码时保持原来的抓取模式，行为不变。
+ * 不需要填设备 ID：登录用的 appId 由脚本按官方 App 格式自动生成一次后存在本地，
+ * 服务密码只存在你自己的 Egern 模块设置里，不发给任何第三方。
+ *
  * 三种用法（同一个 JS）：
  * http_request → 自动抓 Cookie / 手机号
  * generic      → 显示 Widget
- * schedule     → 保活：定时查一次接口续 session（ctx.cron 或 Env CU_KEEPALIVE=true）
+ * schedule     → 保活：填了密码时 onLine 续期/重登；没填时定时查一次接口续 session
+ *                （ctx.cron 或 Env CU_KEEPALIVE=true）
  */
 
 
@@ -215,6 +223,15 @@ async function handleCapture(ctx) {
 
 
   /*
+   * 重新抓到新 Cookie 说明 App 侧会话正常，服务密码连续失败计数清零
+   * （用户可能已在 App 内重新登录，自动登录下次失效时可重新尝试）。
+   */
+  if (changed) {
+    clearPwFailCount(ctx);
+  }
+
+
+  /*
    * 第一次成功捕获时通知
    */
   if (
@@ -284,7 +301,49 @@ async function fetchUnicomData(
   }
 
 
-  return await resp.json();
+  /*
+   * 会话失效时服务端可能直接返回纯文本 999998/999999（HTTP 200），
+   * 先读文本再解析，命中即按登录过期处理。
+   */
+  let text = '';
+  try {
+    text = await resp.text();
+  } catch (e) {
+    const err = new Error('响应读取失败');
+    err.transient = true;
+    throw err;
+  }
+
+  const trimmed = String(text || '').trim();
+
+  if (trimmed === '999998' || trimmed === '999999') {
+    const err = new Error('会话已失效（' + trimmed + '）');
+    err.authFailed = true;
+    throw err;
+  }
+
+  let data;
+  try {
+    data = JSON.parse(trimmed);
+  } catch (e) {
+    const err = new Error('响应解析失败');
+    err.transient = true;
+    throw err;
+  }
+
+  if (
+    data &&
+    (String(data.code) === '999998' ||
+      String(data.code) === '999999' ||
+      String(data.code) === '1001')
+  ) {
+    const err = new Error('会话已失效（' + data.code + '）');
+    err.authFailed = true;
+    throw err;
+  }
+
+
+  return data;
 }
 
 
@@ -337,6 +396,412 @@ async function fetchFlowDetail(
 
 
   return data;
+}
+
+
+/* =========================================================
+ * 服务密码自动登录
+ *
+ * 来源：开源项目 cn-carrier-monitor（yahooor/cn-carrier-monitor）
+ * custom_components/cn_carrier_monitor/api/unicom.py + const.py，
+ * 协议基线注明登录接口来自 QLScriptPublic 抓包、续期来自 Pocket-Carrier，
+ * 2026-10 实测：错误密码返回 code=2，链路通。
+ *
+ * 登录：POST https://m.client.10010.com/mobileService/login.htm
+ *   form：version / mobile / reqtime / deviceModel / netWay / isR4 /
+ *         password / appId
+ *   mobile 与 password 均为 RSA-PKCS1v15 加密（明文 + 6 位随机数字），
+ *   公钥为联通 App 内置的 1024-bit RSA 公钥（SPKI），指数 65537。
+ *   成功返回 code 0/0000 + token_online，会话 Cookie 在 Set-Cookie 里。
+ * 续期：POST https://m.client.10010.com/mobileService/onLine.htm
+ *   form：token_online / appId / version / deviceModel，
+ *   成功返回 code 0（可能轮换出新的 token_online），Cookie 同样在 Set-Cookie 里。
+ * 失效信号：HTTP 401/403、响应体 999998/999999、JSON code 999998/999999/1001。
+ *
+ * 不需要设备 ID：appId 由脚本按官方 App 观测到的格式自动生成一次，
+ * 存在 ctx.storage（unicom_app_id），不做成配置项。
+ * 密码只从模块 env（CU_SERVICE_PASSWORD）读，绝不写进代码或日志。
+ * ========================================================= */
+
+const UNICOM_LOGIN_URL =
+  'https://m.client.10010.com/mobileService/login.htm';
+
+const UNICOM_ONLINE_URL =
+  'https://m.client.10010.com/mobileService/onLine.htm';
+
+const UNICOM_VERSION = 'android@11.0900';
+const UNICOM_UA = 'unicom{version:android@11.0900}';
+
+/*
+ * 联通 App 登录 RSA 公钥的模数（1024-bit，指数 65537）。
+ * 由 SPKI/DER 公钥解出，与 cn-carrier-monitor 里的
+ * UNICOM_LOGIN_PUBKEY（MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQDc+CZK9...）同一把。
+ */
+const UNICOM_RSA_MOD_HEX =
+  'dcf8264af5b040f4853e81950e73a1541aeef23bd5a94cd0743f39a014187de8c8355aba2f0f5a2a67e7881782e3bf129718e748efd25176f7bd34f850a34efebaa190804e229b0367471ecf16d091af288811c5286afb8db6e455a01026eaa741d12adcb606aa19f2e02af6473a7c138f236a8c1531ccc7909440b673310c4b';
+
+/*
+ * appId 模板：官方 App 观测到的格式，{d} 为随机数字。
+ * 参考实现里 7 个占位符取同一个随机数字（format 只求值一次），这里照做。
+ */
+const UNICOM_APPID_TEMPLATE =
+  '{d}f{d}af{d}{d}ad{d}912d306b5053abf90c7ebbb695887bc' +
+  '870ae0706d573c348539c26c5c0a878641fcc0d3e90acb9be1e6ef858a' +
+  '59af546f3c826988332376b7d18c8ea2398ee3a9c3db947e2471d32a49{d}{d}';
+
+/* 服务密码连续失败达到该次数后暂停自动登录（防风控刷次数） */
+const UNICOM_PW_MAX_FAILS = 5;
+
+
+function _ucModPow(base, exp, mod) {
+  let result = 1n;
+  let b = base % mod;
+  let e = exp;
+  while (e > 0n) {
+    if (e & 1n) result = (result * b) % mod;
+    b = (b * b) % mod;
+    e >>= 1n;
+  }
+  return result;
+}
+
+
+function _ucBase64Encode(bytes) {
+  const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+  let out = '';
+  for (let i = 0; i < bytes.length; i += 3) {
+    const b0 = bytes[i];
+    const b1 = i + 1 < bytes.length ? bytes[i + 1] : 0;
+    const b2 = i + 2 < bytes.length ? bytes[i + 2] : 0;
+    out += chars[b0 >> 2];
+    out += chars[((b0 & 3) << 4) | (b1 >> 4)];
+    out += i + 1 < bytes.length ? chars[((b1 & 15) << 2) | (b2 >> 6)] : '=';
+    out += i + 2 < bytes.length ? chars[b2 & 63] : '=';
+  }
+  return out;
+}
+
+
+/*
+ * RSA-PKCS1v15 加密（1024-bit，e=65537），返回 base64。
+ * 与电信模块的 rsaEncrypt 同一套算法，只换了联通的模数。
+ */
+function unicomRsaEncrypt(text) {
+  const data = [...String(text)].map((c) => c.charCodeAt(0) & 0xff);
+  const k = 128;
+  if (data.length > k - 11) throw new Error('RSA 明文过长');
+  const psLen = k - data.length - 3;
+  const ps = [];
+  while (ps.length < psLen) {
+    const r = Math.floor(Math.random() * 255) + 1;
+    if (r !== 0) ps.push(r);
+  }
+  const em = [0x00, 0x02, ...ps, 0x00, ...data];
+  let hex = '';
+  for (const b of em) hex += b.toString(16).padStart(2, '0');
+  const m = BigInt('0x' + UNICOM_RSA_MOD_HEX);
+  const c = _ucModPow(BigInt('0x' + hex), 65537n, m);
+  const cHex = c.toString(16).padStart(256, '0');
+  const out = [];
+  for (let i = 0; i < cHex.length; i += 2) out.push(parseInt(cHex.slice(i, i + 2), 16));
+  return _ucBase64Encode(out);
+}
+
+
+/* 登录字段加密：明文 + 6 位随机数字，再 RSA */
+function _rsaLoginValue(value) {
+  let suffix = '';
+  for (let i = 0; i < 6; i++) suffix += String(Math.floor(Math.random() * 10));
+  return unicomRsaEncrypt(String(value) + suffix);
+}
+
+
+function getOrCreateAppId(ctx) {
+  try {
+    const saved = ctx.storage.get('unicom_app_id') || '';
+    if (/^[0-9a-f]{32,}$/.test(saved)) return saved;
+  } catch (e) {}
+  const d = String(Math.floor(Math.random() * 10));
+  const appId = UNICOM_APPID_TEMPLATE.split('{d}').join(d);
+  try { ctx.storage.set('unicom_app_id', appId); } catch (e) {}
+  return appId;
+}
+
+
+/*
+ * 服务密码账号：手机号优先取模块 env，没填时用抓取到的号码；
+ * 密码只从模块 env 读。脚本内硬编码后备值为空（未配置），
+ * 不依赖 compat_arguments_schema 的 default_value（那只是占位提示）。
+ */
+function getPasswordAccount(ctx) {
+  const env = (ctx && ctx.env) || {};
+  let storedPhone = '';
+  try { storedPhone = ctx.storage.get('unicom_phone') || ''; } catch (e) {}
+  const phone = String(env.CU_PHONE || '').trim() || String(storedPhone).trim();
+  const password = String(env.CU_SERVICE_PASSWORD || '').trim();
+  return { phone, password, hasPassword: !!(phone && password) };
+}
+
+
+/*
+ * 从 ctx.http 响应里取 Set-Cookie（Egern 文档：resp.headers 是 Headers 对象，
+ * getAll('set-cookie') 恒返回数组；get() 返回逗号连接的字符串）。
+ */
+function extractSetCookiePairs(resp) {
+  const out = [];
+  try {
+    const h = resp && resp.headers;
+    if (!h) return out;
+    if (typeof h.getAll === 'function') {
+      const arr = h.getAll('set-cookie') || [];
+      for (const v of arr) if (v) out.push(String(v));
+      if (out.length) return out;
+    }
+    let joined = '';
+    if (typeof h.get === 'function') {
+      joined = h.get('set-cookie') || '';
+    } else if (typeof h['set-cookie'] !== 'undefined') {
+      const v = h['set-cookie'];
+      if (Array.isArray(v)) {
+        for (const s of v) if (s) out.push(String(s));
+        return out;
+      }
+      joined = String(v || '');
+    }
+    if (joined) {
+      /*
+       * 多条 Set-Cookie 被逗号连接时按 ", <名>=" 切分；
+       * Expires 里的 "Wed, 21 Oct ..." 后面跟的不是 "<名>="，不会被误切。
+       */
+      const parts = joined.split(/,\s*(?=[^;,=\s]+=[^;,]+)/);
+      for (const p of parts) if (p.trim()) out.push(p.trim());
+    }
+  } catch (e) {}
+  return out;
+}
+
+
+/* 把 Set-Cookie 条目合并进已存的 Cookie 字符串（同名替换，不同名追加） */
+function mergeCookies(existing, setCookieEntries) {
+  const pairs = [];
+  const names = [];
+  const pushPair = (entry) => {
+    const semi = String(entry).indexOf(';');
+    const nv = (semi === -1 ? String(entry) : String(entry).slice(0, semi)).trim();
+    const eq = nv.indexOf('=');
+    if (eq <= 0) return;
+    const name = nv.slice(0, eq).trim();
+    const value = nv.slice(eq + 1).trim();
+    if (!name || !value) return;
+    const idx = names.findIndex((n) => n.toLowerCase() === name.toLowerCase());
+    if (idx === -1) { names.push(name); pairs.push(name + '=' + value); }
+    else { pairs[idx] = name + '=' + value; }
+  };
+  for (const part of String(existing || '').split(';')) pushPair(part);
+  for (const entry of setCookieEntries || []) pushPair(entry);
+  return pairs.join('; ');
+}
+
+
+function formatReqTime(d) {
+  const p = (n) => String(n).padStart(2, '0');
+  return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) +
+    ' ' + p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds());
+}
+
+
+/*
+ * 服务密码登录。成功后把会话 Cookie、token_online、appId、手机号存回 storage，
+ * 返回 { token, cookie }；失败抛错，err 上带标记：
+ *   transient=true        网络/HTTP 异常（可下次再试）
+ *   badCredentials=true   手机号或服务密码错误（code 2/4102/4103/3102）
+ *   forcedSms=true        账号被要求短信验证码登录（code 2 + desc 含“短信验证码”）
+ */
+async function unicomPasswordLogin(ctx, account) {
+  const appId = getOrCreateAppId(ctx);
+  const oldCookie = ctx.storage.get('unicom_cookie') || '';
+  const body = [
+    'version=' + encodeURIComponent(UNICOM_VERSION),
+    'mobile=' + encodeURIComponent(_rsaLoginValue(account.phone)),
+    'reqtime=' + encodeURIComponent(formatReqTime(new Date())),
+    'deviceModel=' + encodeURIComponent('Android'),
+    'netWay=' + encodeURIComponent('Wifi'),
+    'isR4=0',
+    'password=' + encodeURIComponent(_rsaLoginValue(account.password)),
+    'appId=' + encodeURIComponent(appId),
+  ].join('&');
+
+  const headers = {
+    'User-Agent': UNICOM_UA,
+    'Referer': 'https://m.client.10010.com/',
+    'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
+  };
+  if (oldCookie) headers.Cookie = oldCookie;
+
+  let resp;
+  try {
+    resp = await ctx.http.post(UNICOM_LOGIN_URL, {
+      timeout: 15000,
+      headers,
+      body,
+      credentials: 'omit',
+    });
+  } catch (e) {
+    const err = new Error('登录请求网络异常');
+    err.transient = true;
+    throw err;
+  }
+
+  if (!resp || resp.status !== 200) {
+    const err = new Error('登录接口 HTTP ' + (resp ? resp.status : 'no-response'));
+    err.transient = true;
+    throw err;
+  }
+
+  let result;
+  try {
+    result = await resp.json();
+  } catch (e) {
+    throw new Error('登录响应解析失败');
+  }
+
+  const code = String((result && result.code) || '');
+  const desc = String((result && (result.dsc || result.desc)) || '');
+  if (code !== '0' && code !== '0000') {
+    const err = new Error(desc || ('登录失败 code ' + code));
+    err.code = code;
+    err.desc = desc;
+    if (code === '2' && desc.indexOf('短信验证码') !== -1) {
+      err.forcedSms = true;
+    } else if (code === '2' || code === '4102' || code === '4103' || code === '3102') {
+      err.badCredentials = true;
+    }
+    throw err;
+  }
+
+  const token = result && result.token_online ? String(result.token_online) : '';
+  if (!token) throw new Error('登录成功但未返回 token_online');
+
+  const newCookie = mergeCookies(oldCookie, extractSetCookiePairs(resp));
+  if (newCookie) ctx.storage.set('unicom_cookie', newCookie);
+  ctx.storage.set('unicom_token_online', token);
+  ctx.storage.set('unicom_app_id', appId);
+  ctx.storage.set('unicom_phone', account.phone);
+
+  return { token, cookie: newCookie };
+}
+
+
+/*
+ * onLine 续期：用 token_online 换新会话 Cookie。
+ * 成功返回 true（可能轮换 token_online 并回写）；失败返回 false（不抛错）。
+ * desmobile 与当前号码不一致时返回 false（会话串号）。
+ */
+async function unicomRenew(ctx) {
+  let token = '';
+  try { token = ctx.storage.get('unicom_token_online') || ''; } catch (e) {}
+  if (!token) return false;
+
+  const appId = getOrCreateAppId(ctx);
+  const cookie = ctx.storage.get('unicom_cookie') || '';
+  const body = [
+    'token_online=' + encodeURIComponent(token),
+    'appId=' + encodeURIComponent(appId),
+    'version=' + encodeURIComponent(UNICOM_VERSION),
+    'deviceModel=' + encodeURIComponent('Android'),
+  ].join('&');
+
+  const headers = {
+    'User-Agent': UNICOM_UA,
+    'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
+  };
+  if (cookie) headers.Cookie = cookie;
+
+  let resp;
+  try {
+    resp = await ctx.http.post(UNICOM_ONLINE_URL, {
+      timeout: 10000,
+      headers,
+      body,
+      credentials: 'omit',
+    });
+  } catch (e) {
+    return false;
+  }
+
+  if (!resp || resp.status !== 200) return false;
+
+  let result;
+  try { result = await resp.json(); } catch (e) { return false; }
+  if (String((result && result.code) || '') !== '0') return false;
+
+  const desmobile = result && result.desmobile ? String(result.desmobile) : '';
+  let phone = '';
+  try { phone = ctx.storage.get('unicom_phone') || ''; } catch (e) {}
+  if (desmobile && phone && desmobile !== phone) return false;
+
+  const newToken = result && result.token_online ? String(result.token_online) : '';
+  if (newToken && newToken !== token) {
+    try { ctx.storage.set('unicom_token_online', newToken); } catch (e) {}
+  }
+  const newCookie = mergeCookies(cookie, extractSetCookiePairs(resp));
+  if (newCookie && newCookie !== cookie) {
+    try { ctx.storage.set('unicom_cookie', newCookie); } catch (e) {}
+  }
+  return true;
+}
+
+
+/*
+ * 服务密码连续失败计数：连续 5 次凭据失败后暂停自动登录（防风控刷次数），
+ * 成功登录/成功取数/打开 App 重新抓取后清零。
+ * 计数本身不含任何密码信息，密码只存在模块 env 里。
+ */
+function getPwFailCount(ctx) {
+  try { return parseInt(ctx.storage.get('unicom_pw_fail_count') || '0', 10) || 0; }
+  catch (e) { return 0; }
+}
+
+function clearPwFailCount(ctx) {
+  try { ctx.storage.remove('unicom_pw_fail_count'); } catch (e) {}
+}
+
+function recordPwFailure(ctx, err) {
+  /* 只有服务端明确拒绝登录才计数，网络抖动不算 */
+  if (!err || err.transient) return;
+  try {
+    ctx.storage.set('unicom_pw_fail_count', String(getPwFailCount(ctx) + 1));
+  } catch (e) {}
+}
+
+function pwLoginBlocked(ctx) {
+  return getPwFailCount(ctx) >= UNICOM_PW_MAX_FAILS;
+}
+
+
+/* 服务密码登录失败通知：同一条失败原因只通知一次，成功后清除标记 */
+function notifyLoginFailedOnce(ctx, message) {
+  const key = 'unicom_pwlogin_notified';
+  try {
+    if (ctx.storage.get(key) === message) return;
+    ctx.storage.set(key, message);
+  } catch (e) {}
+  try {
+    ctx.notify({ title: '中国联通', body: message });
+  } catch (e) {}
+}
+
+function clearLoginFailedFlag(ctx) {
+  try { ctx.storage.remove('unicom_pwlogin_notified'); } catch (e) {}
+}
+
+function loginErrorMessage(err) {
+  if (!err) return '服务密码登录失败，请检查模块设置里的手机号和服务密码';
+  if (err.forcedSms) return '联通要求该账号使用短信验证码登录，服务密码暂时无法登录；请打开联通 App 查询一次';
+  if (err.badCredentials) return '服务密码登录失败：手机号或服务密码不正确，请检查模块设置';
+  const desc = String(err.desc || '').trim();
+  if (desc) return '服务密码登录失败：' + desc.slice(0, 40);
+  return '服务密码登录失败，请检查模块设置里的手机号和服务密码';
 }
 
 
@@ -633,107 +1098,175 @@ function clearExpiredFlag(ctx) {
   try { ctx.storage.remove('unicom_expired_notified'); } catch (e) {}
 }
 
+/*
+ * 拉取汇总 + 流量明细并解析（主查询失败时抛错；明细失败时降级为汇总值）。
+ */
+async function fetchAll(ctx, cookie, phone) {
+
+  const res =
+    await fetchUnicomData(
+      ctx,
+      cookie,
+      phone
+    );
+
+
+  const data =
+    parseUnicomData(res);
+
+
+  /*
+   * 通用 / 定向流量开关（模块里配置，默认都开）
+   */
+  const showGeneralFlow =
+    ctx.env.CU_SHOW_GENERAL_FLOW !==
+    'false';
+
+  const showDirectionalFlow =
+    ctx.env.CU_SHOW_DIRECTIONAL_FLOW !==
+    'false';
+
+
+  /*
+   * 拉取流量明细，按开关过滤后覆盖流量数值
+   *
+   * 明细接口失败时降级为汇总接口的原值，
+   * 不影响话费和语音的显示
+   */
+  try {
+
+    const detail =
+      await fetchFlowDetail(
+        ctx,
+        cookie
+      );
+
+    const {
+      generalRemain,
+      directionalRemain,
+    } = parseFlowDetail(detail);
+
+    let flowValue = 0;
+
+    if (showGeneralFlow) {
+      flowValue += generalRemain;
+    }
+
+    if (showDirectionalFlow) {
+      flowValue += directionalRemain;
+    }
+
+    /*
+     * 超过 1024MB 自动换算为 GB 显示
+     */
+    const formatted =
+      formatFlowValue(flowValue, 'MB');
+
+    data.flow.value = formatted.value;
+    data.flow.unit = formatted.unit;
+
+    /*
+     * 标题跟着开关走：两项都开是合计，只开一项就是那一项
+     * （汇总接口给的标题“剩余通用流量”指的是总数，跟着开关改才不会误导）
+     */
+    if (showGeneralFlow && showDirectionalFlow) {
+      data.flow.title = '剩余流量';
+    } else if (showGeneralFlow) {
+      data.flow.title = '剩余通用流量';
+    } else if (showDirectionalFlow) {
+      data.flow.title = '剩余定向流量';
+    }
+
+  } catch (e) {}
+
+
+  return data;
+}
+
+
 async function loadData(ctx) {
 
-  const cookie =
+  const account =
+    getPasswordAccount(ctx);
+
+  let cookie =
     ctx.storage.get('unicom_cookie') ||
     '';
 
-  const phone =
+  let phone =
     ctx.storage.get('unicom_phone') ||
+    account.phone ||
     '';
 
 
   /*
-   * 没有自动捕获到登录信息
+   * 没有自动捕获到登录信息：填了服务密码就直接登录一次，
+   * 没填则保持原来的“未配置”状态。
    */
   if (!cookie || !phone) {
 
-    return {
-      data: null,
-      configured: false,
-      error: null,
-    };
+    if (account.hasPassword) {
+
+      if (pwLoginBlocked(ctx)) {
+        const cached =
+          ctx.storage.getJSON(
+            'unicom_datasource'
+          );
+        return {
+          data: cached || null,
+          configured: true,
+          error: new Error('pw blocked'),
+          authFailed: true,
+          loginFailed: true,
+          loginMessage: '服务密码连续登录失败已暂停自动登录，请检查模块设置里的手机号和服务密码，或打开联通 App 查询一次',
+        };
+      }
+
+      try {
+        await unicomPasswordLogin(ctx, account);
+        clearPwFailCount(ctx);
+        clearLoginFailedFlag(ctx);
+        cookie = ctx.storage.get('unicom_cookie') || '';
+        phone = ctx.storage.get('unicom_phone') || account.phone;
+      } catch (loginErr) {
+        recordPwFailure(ctx, loginErr);
+        if (!(loginErr && loginErr.transient)) {
+          notifyLoginFailedOnce(ctx, loginErrorMessage(loginErr));
+        }
+        const cached =
+          ctx.storage.getJSON(
+            'unicom_datasource'
+          );
+        return {
+          data: cached || null,
+          configured: true,
+          error: loginErr,
+          authFailed: true,
+          loginFailed: !(loginErr && loginErr.transient),
+          loginMessage: loginErrorMessage(loginErr),
+        };
+      }
+
+    } else {
+
+      return {
+        data: null,
+        configured: false,
+        error: null,
+      };
+
+    }
   }
 
 
   try {
 
-    const res =
-      await fetchUnicomData(
+    const data =
+      await fetchAll(
         ctx,
         cookie,
         phone
       );
-
-
-    const data =
-      parseUnicomData(res);
-
-
-    /*
-     * 通用 / 定向流量开关（模块里配置，默认都开）
-     */
-    const showGeneralFlow =
-      ctx.env.CU_SHOW_GENERAL_FLOW !==
-      'false';
-
-    const showDirectionalFlow =
-      ctx.env.CU_SHOW_DIRECTIONAL_FLOW !==
-      'false';
-
-
-    /*
-     * 拉取流量明细，按开关过滤后覆盖流量数值
-     *
-     * 明细接口失败时降级为汇总接口的原值，
-     * 不影响话费和语音的显示
-     */
-    try {
-
-      const detail =
-        await fetchFlowDetail(
-          ctx,
-          cookie
-        );
-
-      const {
-        generalRemain,
-        directionalRemain,
-      } = parseFlowDetail(detail);
-
-      let flowValue = 0;
-
-      if (showGeneralFlow) {
-        flowValue += generalRemain;
-      }
-
-      if (showDirectionalFlow) {
-        flowValue += directionalRemain;
-      }
-
-      /*
-       * 超过 1024MB 自动换算为 GB 显示
-       */
-      const formatted =
-        formatFlowValue(flowValue, 'MB');
-
-      data.flow.value = formatted.value;
-      data.flow.unit = formatted.unit;
-
-      /*
-       * 标题跟着开关走：两项都开是合计，只开一项就是那一项
-       * （汇总接口给的标题“剩余通用流量”指的是总数，跟着开关改才不会误导）
-       */
-      if (showGeneralFlow && showDirectionalFlow) {
-        data.flow.title = '剩余流量';
-      } else if (showGeneralFlow) {
-        data.flow.title = '剩余通用流量';
-      } else if (showDirectionalFlow) {
-        data.flow.title = '剩余定向流量';
-      }
-
-    } catch (e) {}
 
 
     /*
@@ -745,6 +1278,8 @@ async function loadData(ctx) {
     );
 
     clearExpiredFlag(ctx);
+    clearLoginFailedFlag(ctx);
+    clearPwFailCount(ctx);
 
 
     return {
@@ -756,10 +1291,74 @@ async function loadData(ctx) {
   } catch (e) {
 
     /*
-     * 如果接口失败，尝试使用缓存
-     * authFailed（cookie 被拒）时通知一次
+     * 会话失效且填了服务密码：先 onLine 续期，续不上再用服务密码重登，
+     * 各只试一次；重登成功后重新查一次。
      */
-    if (e && e.authFailed) {
+    if (
+      e &&
+      e.authFailed &&
+      account.hasPassword &&
+      !pwLoginBlocked(ctx)
+    ) {
+
+      let recovered = false;
+
+      try {
+        recovered = await unicomRenew(ctx);
+      } catch (err) {
+        recovered = false;
+      }
+
+      if (!recovered) {
+        try {
+          await unicomPasswordLogin(ctx, account);
+          recovered = true;
+        } catch (loginErr) {
+          recordPwFailure(ctx, loginErr);
+          if (!(loginErr && loginErr.transient)) {
+            notifyLoginFailedOnce(ctx, loginErrorMessage(loginErr));
+          }
+        }
+      }
+
+      if (recovered) {
+        try {
+          const data = await fetchAll(
+            ctx,
+            ctx.storage.get('unicom_cookie') || cookie,
+            phone
+          );
+
+          ctx.storage.setJSON(
+            'unicom_datasource',
+            data
+          );
+
+          clearExpiredFlag(ctx);
+          clearLoginFailedFlag(ctx);
+          clearPwFailCount(ctx);
+
+          return {
+            data,
+            configured: true,
+            error: null,
+          };
+        } catch (e2) {
+          e = e2;
+        }
+      }
+    }
+
+    /*
+     * 如果接口失败，尝试使用缓存。
+     * 没填密码时 authFailed（cookie 被拒）通知一次，提示重开 App；
+     * 填了密码但恢复失败时上面已按登录失败通知过，这里不再重复。
+     */
+    if (
+      e &&
+      e.authFailed &&
+      !account.hasPassword
+    ) {
       notifyExpiredOnce(ctx, cookie);
     }
 
@@ -1828,6 +2427,13 @@ async function handleWidget(ctx) {
    * 有缓存就继续显示缓存
    * 没有缓存才显示错误
    */
+  if (result.loginFailed) {
+    return buildError(
+      title,
+      result.loginMessage ||
+        '服务密码登录失败，请检查模块设置里的手机号和服务密码'
+    );
+  }
   if (result.authFailed) {
     return buildError(
       title,
@@ -1906,14 +2512,44 @@ async function handleWidget(ctx) {
 /* =========================================================
  * 保活模式（schedule 定时任务调用）
  *
- * 定时查一次接口，利用服务端 session 滑动过期机制续命；
- * 局限：只对"因不活跃过期"有效，若服务端是固定时长过期则无效；
+ * 填了服务密码：onLine 续期，续不上就用服务密码重登，
+ * 固定时长过期也能续，不再依赖 session 滑动过期。
+ * 没填密码：定时查一次接口，利用服务端 session 滑动过期机制续命；
+ * 局限：只对"因不活跃过期"有效，若服务端是固定时长过期则无效。
  * iOS 后台定时触发频率不保证。
  * ========================================================= */
 
 async function handleKeepAlive(ctx) {
 
+  const account =
+    getPasswordAccount(ctx);
+
   /*
+   * 填了服务密码：保活就是 onLine 续期，续不上就用服务密码重登；
+   * 续期/重登本身就是续 session，不用再多查一次接口。
+   * 连续失败 5 次后暂停自动登录，落回下面的轻量查询（抓取的 Cookie 还能用）。
+   */
+  if (account.hasPassword && !pwLoginBlocked(ctx)) {
+
+    try {
+      if (await unicomRenew(ctx)) {
+        clearPwFailCount(ctx);
+        return;
+      }
+    } catch (e) {}
+
+    try {
+      await unicomPasswordLogin(ctx, account);
+      clearPwFailCount(ctx);
+      clearLoginFailedFlag(ctx);
+    } catch (e) {
+      recordPwFailure(ctx, e);
+    }
+    return;
+  }
+
+  /*
+   * 没填密码：保持原来的轻量保活。
    * 轻量保活：只发一次汇总查询触达服务端续 session，
    * 不跑完整 loadData（明细接口也是串行请求，累积超时会被 Egern 终止）。
    * 成功/失败都不通知不写缓存，下次小组件刷新会正常处理显示。

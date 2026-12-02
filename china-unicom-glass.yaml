@@ -1,13 +1,23 @@
 name: 中国联通小组件 · 透明版
-description: 中国联通 话费 语音 流量小组件（含定时保活）；glass 默认透明
+description: 中国联通 话费 语音 流量小组件（服务密码自动登录 + 定时保活）；glass 默认透明
 author: iBL3ND · glass fork
 icon: https://iili.io/nEuB6Jt.png
 compat_arguments:
+  cuPhone: ''
+  cuServicePassword: ''
   cuCapture: 'true'
   cuGeneralFlow: 'true'
   cuDirectionalFlow: 'true'
   cuWidgetStyle: 'glass'
 compat_arguments_schema:
+  cuPhone:
+    name: 手机号
+    description: 联通手机号（填了服务密码后用于自动登录；不填则用抓取到的号码）
+    default_value: ''
+  cuServicePassword:
+    name: 服务密码
+    description: 联通 App 服务密码，只存在模块设置里；填后 Cookie 失效时自动重登，不填则保持原来的打开 App 抓取模式
+    default_value: ''
   cuCapture:
     name: 中国联通数据抓取
     description: 直接打开 App 就可以（抓到数据后可以关闭）
@@ -40,19 +50,21 @@ dns: {}
 scriptings:
 - generic:
     name: china-unicom-glass
-    script_url: https://raw.githubusercontent.com/LM-HK/egern-widgets/main/china-unicom-glass.js
+    script_url: https://raw.githubusercontent.com/LM-HK/egern-widgets/main/china-unicom-glass.js?v=2
     env:
+      CU_PHONE: '{{{cuPhone}}}'
+      CU_SERVICE_PASSWORD: '{{{cuServicePassword}}}'
       CU_SHOW_GENERAL_FLOW: '{{{cuGeneralFlow}}}'
       CU_SHOW_DIRECTIONAL_FLOW: '{{{cuDirectionalFlow}}}'
       WIDGET_STYLE: '{{{cuWidgetStyle}}}'
 - http_request:
     name: 中国联通 App 自动捕获
     match: '^https://m\.clien[{{{cuCapture}}}]\.10010\.com/'
-    script_url: https://raw.githubusercontent.com/LM-HK/egern-widgets/main/china-unicom-glass.js
+    script_url: https://raw.githubusercontent.com/LM-HK/egern-widgets/main/china-unicom-glass.js?v=2
 - schedule:
     name: 中国联通保活
     cron: '*/20 * * * *'
-    script_url: https://raw.githubusercontent.com/LM-HK/egern-widgets/main/china-unicom-glass.js
+    script_url: https://raw.githubusercontent.com/LM-HK/egern-widgets/main/china-unicom-glass.js?v=2
 mitm:
   hostnames:
     includes:
