@@ -1,0 +1,25 @@
+name: AgentRouter 签到
+description: 每天 09:00 自动登录 agentrouter.org 触发每日签到，签到后推送通知并显示剩余额度。账号填在模块设置里，只存在本机，不会上传。
+author: "ddgksf2013（Egern 移植：小明）"
+homepage: https://github.com/ddgksf2013/Scripts
+compat_arguments:
+  arAccount: ''
+  arPolicy: ''
+compat_arguments_schema:
+  arAccount:
+    name: 账号
+    description: AgentRouter 账号，格式：邮箱#密码（只存在本机模块设置里）
+    default_value: ''
+  arPolicy:
+    name: 策略（可选）
+    description: 留空按当前分流；填策略组名可指定签到走哪个节点
+    default_value: ''
+scriptings:
+  - schedule:
+      name: AgentRouter 签到
+      cron: "0 9 * * *"
+      script_url: https://raw.githubusercontent.com/LM-HK/egern-widgets/main/agentrouter-checkin.js
+      env:
+        AGENTROUTER_ACCOUNT: '{{{arAccount}}}'
+        AGENTROUTER_POLICY: '{{{arPolicy}}}'
+      timeout: 120

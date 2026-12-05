@@ -85,3 +85,7 @@ https://raw.githubusercontent.com/LM-HK/egern-widgets/main/ginibond-icons.json
 ## mini icons
 
 https://raw.githubusercontent.com/LM-HK/egern-widgets/main/mini-icons.json
+
+## AgentRouter 签到
+
+https://raw.githubusercontent.com/LM-HK/egern-widgets/main/agentrouter-checkin.yaml
