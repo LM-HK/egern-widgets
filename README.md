@@ -4,92 +4,92 @@ Egern 小组件模块（透明版）。安装方法：Egern → 工具 → 模�
 
 ## 日历 / 老黄历
 
-https://raw.githubusercontent.com/LM-HK/egern-widgets/main/HL-glass.yaml
+https://cdn.jsdelivr.net/gh/LM-HK/egern-widgets@main/HL-glass.yaml
 
 ## 多国汇率
 
-https://raw.githubusercontent.com/LM-HK/egern-widgets/main/exchange-rate-glass.yaml
+https://cdn.jsdelivr.net/gh/LM-HK/egern-widgets@main/exchange-rate-glass.yaml
 
 ## IP 纯净度
 
-https://raw.githubusercontent.com/LM-HK/egern-widgets/main/ip-purity-glass.yaml
+https://cdn.jsdelivr.net/gh/LM-HK/egern-widgets@main/ip-purity-glass.yaml
 
 ## 中国电信
 
-https://raw.githubusercontent.com/LM-HK/egern-widgets/main/china-telecom-glass.yaml
+https://cdn.jsdelivr.net/gh/LM-HK/egern-widgets@main/china-telecom-glass.yaml
 
 ## 中国联通
 
-https://raw.githubusercontent.com/LM-HK/egern-widgets/main/china-unicom-glass.yaml
+https://cdn.jsdelivr.net/gh/LM-HK/egern-widgets@main/china-unicom-glass.yaml
 
 ## 花云倒计时
 
-https://raw.githubusercontent.com/LM-HK/egern-widgets/main/flowercloud-countdown.yaml
+https://cdn.jsdelivr.net/gh/LM-HK/egern-widgets@main/flowercloud-countdown.yaml
 
 ## 全国油价（无锡）
 
-https://raw.githubusercontent.com/LM-HK/egern-widgets/main/shishiyoujia-glass.yaml
+https://cdn.jsdelivr.net/gh/LM-HK/egern-widgets@main/shishiyoujia-glass.yaml
 
 ## 虚拟货币价格
 
-https://raw.githubusercontent.com/LM-HK/egern-widgets/main/crypto-glass.yaml
+https://cdn.jsdelivr.net/gh/LM-HK/egern-widgets@main/crypto-glass.yaml
 
 ## 网络诊断雷达
 
-https://raw.githubusercontent.com/LM-HK/egern-widgets/main/network-radar-glass.yaml
+https://cdn.jsdelivr.net/gh/LM-HK/egern-widgets@main/network-radar-glass.yaml
 
 ## VPS 服务器监控
 
-https://raw.githubusercontent.com/LM-HK/egern-widgets/main/vps-monitor-glass.yaml
+https://cdn.jsdelivr.net/gh/LM-HK/egern-widgets@main/vps-monitor-glass.yaml
 
 ## 天气·晴雨
 
-https://raw.githubusercontent.com/LM-HK/egern-widgets/main/weather-wdg-glass.yaml
+https://cdn.jsdelivr.net/gh/LM-HK/egern-widgets@main/weather-wdg-glass.yaml
 
 ## 久事体育去广告
 
-https://raw.githubusercontent.com/LM-HK/egern-widgets/main/juss-sports-adblock.yaml
+https://cdn.jsdelivr.net/gh/LM-HK/egern-widgets@main/juss-sports-adblock.yaml
 
 ## 中国电信去广告
 
-https://raw.githubusercontent.com/LM-HK/egern-widgets/main/china-telecom-adblock.yaml
+https://cdn.jsdelivr.net/gh/LM-HK/egern-widgets@main/china-telecom-adblock.yaml
 
 ## 高德地图去开屏
 
-https://raw.githubusercontent.com/LM-HK/egern-widgets/main/amap-splash-adblock.yaml
+https://cdn.jsdelivr.net/gh/LM-HK/egern-widgets@main/amap-splash-adblock.yaml
 
 ## 腾讯体育去开屏
 
-https://raw.githubusercontent.com/LM-HK/egern-widgets/main/tencent-sports-splash-adblock.yaml
+https://cdn.jsdelivr.net/gh/LM-HK/egern-widgets@main/tencent-sports-splash-adblock.yaml
 
 ## 智慧苏州去开屏
 
-https://raw.githubusercontent.com/LM-HK/egern-widgets/main/zhihui-suzhou-splash-adblock.yaml
+https://cdn.jsdelivr.net/gh/LM-HK/egern-widgets@main/zhihui-suzhou-splash-adblock.yaml
 
 ## 万年历去开屏
 
-https://raw.githubusercontent.com/LM-HK/egern-widgets/main/wannianli-splash-adblock.yaml
+https://cdn.jsdelivr.net/gh/LM-HK/egern-widgets@main/wannianli-splash-adblock.yaml
 
 ## 12306去开屏（实验版）
 
-https://raw.githubusercontent.com/LM-HK/egern-widgets/main/12306-nosplash.yaml
+https://cdn.jsdelivr.net/gh/LM-HK/egern-widgets@main/12306-nosplash.yaml
 
 ## 图标合集 Ming Icons
 
-https://raw.githubusercontent.com/LM-HK/egern-widgets/main/ming-icons.json
+https://cdn.jsdelivr.net/gh/LM-HK/egern-widgets@main/ming-icons.json
 
 ## ginibond 图标集
 
-https://raw.githubusercontent.com/LM-HK/egern-widgets/main/ginibond-icons.json
+https://cdn.jsdelivr.net/gh/LM-HK/egern-widgets@main/ginibond-icons.json
 
 ## mini icons
 
-https://raw.githubusercontent.com/LM-HK/egern-widgets/main/mini-icons.json
+https://cdn.jsdelivr.net/gh/LM-HK/egern-widgets@main/mini-icons.json
 
 ## AgentRouter 签到
 
-https://raw.githubusercontent.com/LM-HK/egern-widgets/main/agentrouter-checkin.yaml
+https://cdn.jsdelivr.net/gh/LM-HK/egern-widgets@main/agentrouter-checkin.yaml
 
 ## 51吃瓜去广告
 
-https://raw.githubusercontent.com/LM-HK/egern-widgets/main/51cg-adblock.yaml
+https://cdn.jsdelivr.net/gh/LM-HK/egern-widgets@main/51cg-adblock.yaml

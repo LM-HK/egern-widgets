@@ -22,7 +22,7 @@
  * CITY         — 城市或地区名称 (默认: 无锡)
  * AREA_INDEX   — 多区域特殊索引 (数字，可选)
  * OFFSET_SCALE — 涨跌幅系数缩放 (默认: 1)
- * * 🔗 链接引用 https://raw.githubusercontent.com/jnlaoshu/MySelf/master/Egern/Widget/GasPrice.js
+ * * 🔗 链接引用 https://cdn.jsdelivr.net/gh/jnlaoshu/MySelf@master/Egern/Widget/GasPrice.js
  * * ⏱️ 更新时间 2026.10.08 09:26
  * ==========================================
  */

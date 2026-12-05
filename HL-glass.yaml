@@ -16,7 +16,7 @@ env_schema:
 scriptings:
 - generic:
     name: HL-glass
-    script_url: https://raw.githubusercontent.com/LM-HK/egern-widgets/main/HL-glass.js
+    script_url: https://cdn.jsdelivr.net/gh/LM-HK/egern-widgets@main/HL-glass.js
 
 widgets:
 - name: 日历 / 老黄历

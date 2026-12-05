@@ -28,7 +28,7 @@ env_schema:
 scriptings:
 - generic:
     name: crypto-glass
-    script_url: https://raw.githubusercontent.com/LM-HK/egern-widgets/main/crypto-glass.js?v=3
+    script_url: https://cdn.jsdelivr.net/gh/LM-HK/egern-widgets@main/crypto-glass.js?v=3
     timeout: 30
 
 widgets:

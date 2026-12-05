@@ -32,7 +32,7 @@ env_schema:
 scriptings:
 - generic:
     name: flowercloud-countdown
-    script_url: https://raw.githubusercontent.com/LM-HK/egern-widgets/main/flowercloud-countdown.js
+    script_url: https://cdn.jsdelivr.net/gh/LM-HK/egern-widgets@main/flowercloud-countdown.js
 
 widgets:
 - name: 花云到期倒计时

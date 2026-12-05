@@ -85,7 +85,7 @@ export default async function(ctx) {
   let apiData = {};
 
   try {
-    const resp = await ctx.http.get(`https://raw.githubusercontent.com/zqzess/openApiData/main/calendar_new/${Y}/${Y}${P(M)}.json`, { timeout: 8000 });
+    const resp = await ctx.http.get(`https://cdn.jsdelivr.net/gh/zqzess/openApiData@main/calendar_new/${Y}/${Y}${P(M)}.json`, { timeout: 8000 });
     const json = JSON.parse(await resp.text());
     const patterns = [`${Y}-${P(M)}-${P(D)}`, `${Y}-${M}-${D}`, `${Y}/${P(M)}/${P(D)}`, `${Y}/${M}/${D}`, `${Y}${P(M)}${P(D)}`];
     const findDateData = (data) => {

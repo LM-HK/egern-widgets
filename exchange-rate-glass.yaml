@@ -16,7 +16,7 @@ env_schema:
 scriptings:
 - generic:
     name: exchange-rate-glass
-    script_url: https://raw.githubusercontent.com/LM-HK/egern-widgets/main/exchange-rate-glass.js
+    script_url: https://cdn.jsdelivr.net/gh/LM-HK/egern-widgets@main/exchange-rate-glass.js
 
 widgets:
 - name: 多国汇率

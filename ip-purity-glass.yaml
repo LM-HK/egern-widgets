@@ -40,7 +40,7 @@ scriptings:
 
   - generic:
       name: "ip-purity-widget-glass"
-      script_url: "https://raw.githubusercontent.com/LM-HK/egern-widgets/main/ip-purity-glass.js"
+      script_url: "https://cdn.jsdelivr.net/gh/LM-HK/egern-widgets@main/ip-purity-glass.js"
       update_interval: 300
       timeout: 15
 
