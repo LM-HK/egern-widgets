@@ -5,7 +5,7 @@ scriptings:
   - http_response:
       name: "51吃瓜去广告"
       match: "^https://51cg1\\.com/"
-      script_url: https://raw.githubusercontent.com/LM-HK/egern-widgets/main/51cg-adblock.js?v=4
+      script_url: https://cdn.jsdelivr.net/gh/LM-HK/egern-widgets@26c90548ba2bf89d8afe10a84cae405ee801029f/51cg-adblock.js
       timeout: 30
       body_required: true
       max_size: 2097152
