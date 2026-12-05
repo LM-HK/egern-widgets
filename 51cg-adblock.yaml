@@ -1,11 +1,11 @@
 name: 51吃瓜去广告
-description: 去掉 51吃瓜网（51cg1.com）的首页弹窗、浮标广告、列表广告和底部 banner。广告嵌在网页 HTML 里，响应脚本在返回前把广告块去掉，不动正文、图片和 18+ 年龄确认；另拦 19 个广告落地域名，防手滑点进赌博/色情站。需开启 MITM（51cg1.com）。
+description: 去掉 51吃瓜网（51cg1.com）首页和文章页的广告：首页弹窗、浮标广告、列表广告、底部 banner，文章页顶部横幅、顶部文字按钮、底部广告、底部图标广告。广告嵌在网页 HTML 里，响应脚本在返回前把广告块去掉，不动正文、视频、图片和 18+ 年龄确认；另拦广告落地域名，防手滑点进赌博/色情站（落地域名会轮换，主力是脚本按广告标记删，域名拦是兜底）。需开启 MITM（51cg1.com）。
 author: "小明"
 scriptings:
   - http_response:
       name: "51吃瓜去广告"
       match: "^https://51cg1\\.com/"
-      script_url: https://raw.githubusercontent.com/LM-HK/egern-widgets/main/51cg-adblock.js?v=2
+      script_url: https://raw.githubusercontent.com/LM-HK/egern-widgets/main/51cg-adblock.js?v=3
       timeout: 30
       body_required: true
       max_size: 2097152
@@ -29,6 +29,32 @@ rules:
   - domain_suffix: {match: "er3223.d97l00o.vip", policy: REJECT}
   - domain_suffix: {match: "yjkhjgcfdsghgh8yr9tb.qpwoeirutylaksj.cc", policy: REJECT}
   - domain_suffix: {match: "bjf51uer.ysdmkni.cn", policy: REJECT}
-  - domain_suffix: {match: "58fzkn4umz2xj0w0bstibsarbrl6hc.zc74gs.com", policy: REJECT}
+  - domain_suffix: {match: "zc74gs.com", policy: REJECT}
   - domain_suffix: {match: "rxdyvyla.com", policy: REJECT}
   - domain_suffix: {match: "gaosthkky.com", policy: REJECT}
+  - domain_suffix: {match: "rrfizawe.cc", policy: REJECT}
+  - domain_suffix: {match: "51luoliao32.com", policy: REJECT}
+  - domain_suffix: {match: "nuwuoxnwk.com", policy: REJECT}
+  - domain_suffix: {match: "rsndghkrvrhybiswwqpmxjixni.com", policy: REJECT}
+  - domain_suffix: {match: "avongdnim.cc", policy: REJECT}
+  - domain_suffix: {match: "51av31.com", policy: REJECT}
+  - domain_suffix: {match: "ccgzflsmelqphqqqqjeryytevh.com", policy: REJECT}
+  - domain_suffix: {match: "lanmeijsv.top", policy: REJECT}
+  - domain_suffix: {match: "7u9kwd.com", policy: REJECT}
+  - domain_suffix: {match: "pk186r6m.com", policy: REJECT}
+  - domain_suffix: {match: "avmftran.cc", policy: REJECT}
+  - domain_suffix: {match: "lfkgskrf.cc", policy: REJECT}
+  - domain_suffix: {match: "7isz4r.com", policy: REJECT}
+  - domain_suffix: {match: "qqjdrlvd.cc", policy: REJECT}
+  - domain_suffix: {match: "lkmvxv.cn", policy: REJECT}
+  - domain_suffix: {match: "xydlcllvk.cc", policy: REJECT}
+  - domain_suffix: {match: "rtkygbdmaeckammjhauiujfloh.com", policy: REJECT}
+  - domain_suffix: {match: "duhgkvivguvfgvrwwmrmotvilm.com", policy: REJECT}
+  - domain_suffix: {match: "hgdja12.com", policy: REJECT}
+  - domain_suffix: {match: "hgguaju.cn", policy: REJECT}
+  - domain_suffix: {match: "adiaviphprbplntkyptulbcgmf.com", policy: REJECT}
+  - domain_suffix: {match: "iieglsxu.cc", policy: REJECT}
+  - domain_suffix: {match: "mkoirhqbrucluvskyhdytnilfk.com", policy: REJECT}
+  - domain_suffix: {match: "rxcmp1mqex.com", policy: REJECT}
+  - domain_suffix: {match: "pbnvhqiipqfvwrpasipdtinwso.com", policy: REJECT}
+  - domain_suffix: {match: "pn1cw4.com", policy: REJECT}

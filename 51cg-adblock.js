@@ -1,7 +1,10 @@
-// 51吃瓜去广告：去掉 51cg1.com 网页里的首页弹窗、浮标广告、列表广告和底部 banner。
-// 广告全部嵌在 51cg1.com 返回的 HTML 里（弹窗数据是内联 JSON，横幅/列表是静态 HTML），
-// 本脚本在响应返回前把这几块去掉，不动正文、图片和 18+ 年龄确认。
+// 51吃瓜去广告：去掉 51cg1.com 网页里的首页弹窗、浮标广告、列表广告、
+// 底部 banner，以及文章页的顶部横幅、顶部文字按钮、底部广告、底部图标广告。
+// 广告全部嵌在 51cg1.com 返回的 HTML 里（弹窗数据是内联 JSON，其余是静态 HTML），
+// 本脚本在响应返回前把广告块去掉，不动正文、视频、图片和 18+ 年龄确认。
 // 只处理 text/html 响应，其余原样放过。
+// 落地域名经常轮换，所以用 data-page_name 标记（广告专属，正文链接没有）兜底，
+// 不按域名删，避免新域名一换就失效。
 export default async function (ctx) {
   const ct = (ctx.response.headers.get('content-type') || '').toLowerCase();
   if (!ct.includes('text/html')) return;
@@ -26,12 +29,17 @@ export default async function (ctx) {
   // 3. 列表广告：首页的 <article> 全是广告，正文不是 article
   html = html.replace(/<article class="ad-item"[^>]*>[\s\S]*?<\/article>/g, '');
 
-  // 4. 底部 banner：整个 section 里只有 21 个底部广告
+  // 4. 横幅 section：首页底部 banner、文章页顶部 banner、文章页底部广告
   html = html.replace(/<section class="horizontal-block"[^>]*>[\s\S]*?<\/section>/g, '');
 
-  // 5. 文章页文内广告：所有指向广告落地域名的链接（图片横幅、文字链），整个 <a> 去掉
-  //    落地域名是广告的唯一稳定标识（图片地址每次加载都变 blob，不能按图拦）
-  html = html.replace(/<a[^>]*href=["']https?:\/\/(?:rpsjz341\.com|xuvpt465\.com|731\.7310087\.cc|68275063\.com|30165736\.com|12061115\.com|275x\.2750459\.cc|72162838\.com|651a\.3676744\.cc|am179\.zyrcihx\.me|pk785\.b0gkbly\.cc|ws5787\.edxpg29\.vip|391a\.3910213\.cc|er3223\.d97l00o\.vip|yjkhjgcfdsghgh8yr9tb\.qpwoeirutylaksj\.cc|bjf51uer\.ysdmkni\.cn|58fzkn4umz2xj0w0bstibsarbrl6hc\.zc74gs\.com|rxdyvyla\.com|gaosthkky\.com)[^"']*["'][^>]*>[\s\S]*?<\/a>/g, '');
+  // 5. 文章页顶部文字按钮
+  html = html.replace(/<div class="txt-apps"[^>]*>[\s\S]*?<\/div>/g, '');
+
+  // 6. 文章页底部图标广告（含“热门应用”标题）
+  html = html.replace(/<div class="ads-title"[^>]*>[\s\S]*?<\/div>\s*<div class="article-bottom-apps"[^>]*>[\s\S]*?<\/div>/g, '');
+
+  // 7. 兜底：删掉所有带 data-page_name 的广告链接（标记最稳，不怕域名轮换）
+  html = html.replace(/<a[^>]*data-page_name="[^"]*"[^>]*>[\s\S]*?<\/a>/g, '');
 
   if (html.length === before) return { body: html };
   return { body: html };
