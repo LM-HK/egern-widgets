@@ -41,6 +41,11 @@ export default async function (ctx) {
   // 7. 兜底：删掉所有带 data-page_name 的广告链接（标记最稳，不怕域名轮换）
   html = html.replace(/<a[^>]*data-page_name="[^"]*"[^>]*>[\s\S]*?<\/a>/g, '');
 
+  // 8. 视频贴片广告：清空 DPlayer 配置里的 video_player_ads（播放器前贴片，带倒计时关闭）
+  html = html.replace(/"video_player_ads":\[[\s\S]*?\]/g, '"video_player_ads":[]');
+  html = html.replace(/"video_ads_url":"[^"]*"/g, '"video_ads_url":""');
+  html = html.replace(/"ads_jump_url":"[^"]*"/g, '"ads_jump_url":""');
+
   if (html.length === before) return { body: html };
   return { body: html };
 }
