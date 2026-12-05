@@ -86,6 +86,10 @@ https://cdn.jsdelivr.net/gh/LM-HK/egern-widgets@main/ginibond-icons.json
 
 https://cdn.jsdelivr.net/gh/LM-HK/egern-widgets@main/mini-icons.json
 
+## iBL3ND 图标集
+
+https://cdn.jsdelivr.net/gh/LM-HK/egern-widgets@main/ibl3nd-icons.json
+
 ## AgentRouter 签到
 
 https://cdn.jsdelivr.net/gh/LM-HK/egern-widgets@main/agentrouter-checkin.yaml
