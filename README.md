@@ -109,3 +109,7 @@ https://cdn.jsdelivr.net/gh/LM-HK/egern-widgets@main/agentrouter-checkin.yaml
 ## 51吃瓜去广告
 
 https://cdn.jsdelivr.net/gh/LM-HK/egern-widgets@main/51cg-adblock.yaml
+
+## Telegram 跳转
+
+https://cdn.jsdelivr.net/gh/LM-HK/egern-widgets@main/telegram-redirect.yaml
