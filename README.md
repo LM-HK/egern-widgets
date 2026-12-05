@@ -90,6 +90,10 @@ https://cdn.jsdelivr.net/gh/LM-HK/egern-widgets@main/mini-icons.json
 
 https://cdn.jsdelivr.net/gh/LM-HK/egern-widgets@main/ibl3nd-icons.json
 
+## fmz200 图标库
+
+https://cdn.jsdelivr.net/gh/LM-HK/egern-widgets@main/fmz200-icons.json
+
 ## AgentRouter 签到
 
 https://cdn.jsdelivr.net/gh/LM-HK/egern-widgets@main/agentrouter-checkin.yaml
