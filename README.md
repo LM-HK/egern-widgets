@@ -89,3 +89,7 @@ https://raw.githubusercontent.com/LM-HK/egern-widgets/main/mini-icons.json
 ## AgentRouter 签到
 
 https://raw.githubusercontent.com/LM-HK/egern-widgets/main/agentrouter-checkin.yaml
+
+## 51吃瓜去广告
+
+https://raw.githubusercontent.com/LM-HK/egern-widgets/main/51cg-adblock.yaml

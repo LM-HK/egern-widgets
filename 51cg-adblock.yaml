@@ -1,0 +1,34 @@
+name: 51吃瓜去广告
+description: 去掉 51吃瓜网（51cg1.com）的首页弹窗、浮标广告、列表广告和底部 banner。广告嵌在网页 HTML 里，响应脚本在返回前把广告块去掉，不动正文、图片和 18+ 年龄确认；另拦 19 个广告落地域名，防手滑点进赌博/色情站。需开启 MITM（51cg1.com）。
+author: "小明"
+scriptings:
+  - http_response:
+      name: "51吃瓜去广告"
+      match: "^https://51cg1\\.com/"
+      script_url: https://raw.githubusercontent.com/LM-HK/egern-widgets/main/51cg-adblock.js
+      timeout: 30
+      body_required: true
+      max_size: 2097152
+mitm:
+  hostnames:
+    - 51cg1.com
+rules:
+  - domain_suffix: {match: "rpsjz341.com", policy: REJECT}
+  - domain_suffix: {match: "xuvpt465.com", policy: REJECT}
+  - domain_suffix: {match: "731.7310087.cc", policy: REJECT}
+  - domain_suffix: {match: "68275063.com", policy: REJECT}
+  - domain_suffix: {match: "30165736.com", policy: REJECT}
+  - domain_suffix: {match: "12061115.com", policy: REJECT}
+  - domain_suffix: {match: "275x.2750459.cc", policy: REJECT}
+  - domain_suffix: {match: "72162838.com", policy: REJECT}
+  - domain_suffix: {match: "651a.3676744.cc", policy: REJECT}
+  - domain_suffix: {match: "am179.zyrcihx.me", policy: REJECT}
+  - domain_suffix: {match: "pk785.b0gkbly.cc", policy: REJECT}
+  - domain_suffix: {match: "ws5787.edxpg29.vip", policy: REJECT}
+  - domain_suffix: {match: "391a.3910213.cc", policy: REJECT}
+  - domain_suffix: {match: "er3223.d97l00o.vip", policy: REJECT}
+  - domain_suffix: {match: "yjkhjgcfdsghgh8yr9tb.qpwoeirutylaksj.cc", policy: REJECT}
+  - domain_suffix: {match: "bjf51uer.ysdmkni.cn", policy: REJECT}
+  - domain_suffix: {match: "58fzkn4umz2xj0w0bstibsarbrl6hc.zc74gs.com", policy: REJECT}
+  - domain_suffix: {match: "rxdyvyla.com", policy: REJECT}
+  - domain_suffix: {match: "gaosthkky.com", policy: REJECT}
