@@ -78,14 +78,6 @@ https://cdn.jsdelivr.net/gh/LM-HK/egern-widgets@main/12306-nosplash.yaml
 
 https://cdn.jsdelivr.net/gh/LM-HK/egern-widgets@main/ming-icons.json
 
-## ginibond 图标集
-
-https://cdn.jsdelivr.net/gh/LM-HK/egern-widgets@main/ginibond-icons.json
-
-## mini icons
-
-https://cdn.jsdelivr.net/gh/LM-HK/egern-widgets@main/mini-icons.json
-
 ## iBL3ND 图标集
 
 https://cdn.jsdelivr.net/gh/LM-HK/egern-widgets@main/ibl3nd-icons.json
