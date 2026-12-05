@@ -1185,6 +1185,14 @@
     {
       "name": "Zhihui Suzhou",
       "url": "https://cdn.jsdelivr.net/gh/LM-HK/egern-widgets@main/zhihui-suzhou.png"
+    },
+    {
+      "name": "51吃瓜",
+      "url": "https://cdn.jsdelivr.net/gh/LM-HK/egern-widgets@main/51cg.png"
+    },
+    {
+      "name": "51cg",
+      "url": "https://cdn.jsdelivr.net/gh/LM-HK/egern-widgets@main/51cg.png"
     }
   ]
 }
