@@ -94,6 +94,14 @@ https://cdn.jsdelivr.net/gh/LM-HK/egern-widgets@main/ibl3nd-icons.json
 
 https://cdn.jsdelivr.net/gh/LM-HK/egern-widgets@main/fmz200-icons.json
 
+## ligeicon 图标集
+
+https://cdn.jsdelivr.net/gh/LM-HK/egern-widgets@main/ligeicon-icons.json
+
+## 可莉图标
+
+https://cdn.jsdelivr.net/gh/LM-HK/egern-widgets@main/kelee-icons.json
+
 ## AgentRouter 签到
 
 https://cdn.jsdelivr.net/gh/LM-HK/egern-widgets@main/agentrouter-checkin.yaml
