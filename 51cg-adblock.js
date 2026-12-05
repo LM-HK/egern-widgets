@@ -29,6 +29,10 @@ export default async function (ctx) {
   // 4. 底部 banner：整个 section 里只有 21 个底部广告
   html = html.replace(/<section class="horizontal-block"[^>]*>[\s\S]*?<\/section>/g, '');
 
+  // 5. 文章页文内广告：所有指向广告落地域名的链接（图片横幅、文字链），整个 <a> 去掉
+  //    落地域名是广告的唯一稳定标识（图片地址每次加载都变 blob，不能按图拦）
+  html = html.replace(/<a[^>]*href=["']https?:\/\/(?:rpsjz341\.com|xuvpt465\.com|731\.7310087\.cc|68275063\.com|30165736\.com|12061115\.com|275x\.2750459\.cc|72162838\.com|651a\.3676744\.cc|am179\.zyrcihx\.me|pk785\.b0gkbly\.cc|ws5787\.edxpg29\.vip|391a\.3910213\.cc|er3223\.d97l00o\.vip|yjkhjgcfdsghgh8yr9tb\.qpwoeirutylaksj\.cc|bjf51uer\.ysdmkni\.cn|58fzkn4umz2xj0w0bstibsarbrl6hc\.zc74gs\.com|rxdyvyla\.com|gaosthkky\.com)[^"']*["'][^>]*>[\s\S]*?<\/a>/g, '');
+
   if (html.length === before) return { body: html };
   return { body: html };
 }
