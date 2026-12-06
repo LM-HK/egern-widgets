@@ -1,0 +1,295 @@
+name: 京东去广告
+description: 京东 + 京东外卖去广告与界面精简（移植自 Hey-sayiwanna JDPure v18）：开屏、首页/消息/我的页广告楼层、搜索热榜、秒送横幅、商品页红包黄条等。三个开关在模块设置里调；京东「设置 → 去广告设置」里也能改。注：Surge 版里拦 QUIC 与私有加密通道的几条规则 Egern 写不出，已去掉，脚本本身会关掉私有加密开关。
+author: Hey-sayiwanna（Egern 移植）
+homepage: https://github.com/Hey-sayiwanna/Surge-Modules
+compat_arguments:
+  顶栏保留特价: 'true'
+  顶栏保留新品: 'false'
+  我的保留钱包: 'false'
+compat_arguments_desc: 三个开关默认：顶栏保留「特价」，不保留「新品」，「我的」页不保留钱包；也可以在京东「我的 → 设置 → 去广告设置」里改
+compat_arguments_schema:
+  顶栏保留特价:
+    name: 首页顶栏保留「特价」
+    description: 打开保留特价页，关闭则去掉
+    default_value: 'true'
+    options:
+      - 'true'
+      - 'false'
+  顶栏保留新品:
+    name: 首页顶栏保留「新品」
+    description: 打开加上新品页（默认不加）
+    default_value: 'false'
+    options:
+      - 'true'
+      - 'false'
+  我的保留钱包:
+    name: 「我的」页保留钱包
+    description: 打开保留钱包栏（白条 / 金条 / 银行卡 / 钱包），京东和京东外卖都算
+    default_value: 'false'
+    options:
+      - 'true'
+      - 'false'
+rules:
+  # 京东 HTTPDNS 与调试探测域名
+  - domain:
+      match: dns.jd.com
+      policy: REJECT
+  - domain:
+      match: httpdns.jdcloud.com
+      policy: REJECT
+  # 京东云 HTTPDNS 与调试探测 IP
+  - ip_cidr:
+      match: 101.124.19.122/32
+      policy: REJECT
+      no_resolve: true
+  - ip_cidr:
+      match: 103.224.222.208/32
+      policy: REJECT
+      no_resolve: true
+  - ip_cidr:
+      match: 106.39.206.21/32
+      policy: REJECT
+      no_resolve: true
+  - ip_cidr:
+      match: 106.39.206.25/32
+      policy: REJECT
+      no_resolve: true
+  - ip_cidr:
+      match: 106.39.206.70/32
+      policy: REJECT
+      no_resolve: true
+  - ip_cidr6:
+      match: 2402:db40:5100:1011::5/128
+      policy: REJECT
+      no_resolve: true
+  - url_regex:
+      match: "^https?://dns\\.jd\\.com/"
+      policy: REJECT
+  # 纯广告 DSP 投放、商业曝光追踪与诊断域名
+  - domain_suffix:
+      match: jddebug.com
+      policy: REJECT
+  - domain_suffix:
+      match: jzt.jd.com
+      policy: REJECT
+  - domain_suffix:
+      match: img-x.jd.com
+      policy: REJECT
+  - domain_suffix:
+      match: c-nfa.jd.com
+      policy: REJECT
+  - domain_suffix:
+      match: cm.jd.com
+      policy: REJECT
+  - domain_suffix:
+      match: ad.3.cn
+      policy: REJECT
+  - domain_suffix:
+      match: bdsp.x.jd.com
+      policy: REJECT
+  - domain_suffix:
+      match: bdsp-x.jd.com
+      policy: REJECT
+  - domain_suffix:
+      match: dsp-x.jd.com
+      policy: REJECT
+  - domain_suffix:
+      match: jd.c-ptsp.com.cn
+      policy: REJECT
+  - domain_suffix:
+      match: janapi.jd.com
+      policy: REJECT
+  # 京东核心业务、外链跳转与图片 CDN 直连
+  - domain_suffix:
+      match: jd.com
+      policy: DIRECT
+  - domain_suffix:
+      match: jddj.com
+      policy: DIRECT
+  - domain_suffix:
+      match: 360buyimg.com
+      policy: DIRECT
+  - domain_suffix:
+      match: 360buy.com
+      policy: DIRECT
+  - domain_suffix:
+      match: 3.cn
+      policy: DIRECT
+  - domain_suffix:
+      match: jdpay.com
+      policy: DIRECT
+  - domain_suffix:
+      match: 300hu.com
+      policy: DIRECT
+  - domain_suffix:
+      match: healthjd.com
+      policy: DIRECT
+  - domain_suffix:
+      match: jkcsjd.com
+      policy: DIRECT
+  - domain_suffix:
+      match: jingxi.com
+      policy: DIRECT
+header_rewrites:
+  # 剥离京东 16.2+ 原生网关响应加密协商头，防止服务端返回密文导致 JSON 净化失效
+  - delete:
+      match: "^https?://(?:api\\.m\\.jd\\.com|beta-api\\.m\\.jd\\.com|api-ai\\.jd\\.com|color\\.jddj\\.com)/"
+      name: j-e-c
+      type: request
+  - delete:
+      match: "^https?://(?:api\\.m\\.jd\\.com|beta-api\\.m\\.jd\\.com|api-ai\\.jd\\.com|color\\.jddj\\.com)/"
+      name: J-E-C
+      type: request
+  - delete:
+      match: "^https?://(?:api\\.m\\.jd\\.com|beta-api\\.m\\.jd\\.com|api-ai\\.jd\\.com|color\\.jddj\\.com)/"
+      name: j-e-h
+      type: request
+  - delete:
+      match: "^https?://(?:api\\.m\\.jd\\.com|beta-api\\.m\\.jd\\.com|api-ai\\.jd\\.com|color\\.jddj\\.com)/"
+      name: J-E-H
+      type: request
+  # 不让服务器用字典压缩（content-encoding: dcb）回包
+  - delete:
+      match: "^https?://(?:api\\.m\\.jd\\.com|beta-api\\.m\\.jd\\.com|api-ai\\.jd\\.com|color\\.jddj\\.com)/"
+      name: available-dictionary
+      type: request
+  - delete:
+      match: "^https?://(?:api\\.m\\.jd\\.com|beta-api\\.m\\.jd\\.com|api-ai\\.jd\\.com|color\\.jddj\\.com)/"
+      name: Available-Dictionary
+      type: request
+map_locals:
+  # 商品曝光上报与广告点击计数本地回成功，不连网
+  - match: "^https?://sh\\.jd\\.com/j/"
+    status_code: 200
+    headers:
+      Content-Type: application/json
+    body: '{"code":"0","state":"1"}'
+  - match: "^https?://ccc-x\\.jd\\.com/dsp/"
+    status_code: 200
+    headers:
+      Content-Type: application/json
+    body: '{"state":"1"}'
+  # 京东后台高频监控日志与链路追踪上报本地秒回合法 JSON
+  - match: "^https?://(?:mars\\.jd\\.com/log/|uranus\\.jd\\.com/log/|saturn\\.jd\\.com/log/|perf(?:-lite)?\\.m\\.jd\\.com/app_monitor/|ex\\.m\\.jd\\.com/exception_monitor/|cactus\\.jd\\.com/behavior_report|h5speed\\.m\\.jd\\.com/(?:v\\d+|event)/|cltm\\.jd\\.com/event/|anti-sdk-report\\.m\\.jd\\.com/|dsap\\.jd\\.com/api/v\\d+/websdk/report|mllog\\.jd\\.com/|policy\\.jd\\.com/m/log/|sgm-w\\.jd\\.com/h5|talos-transfer\\.jd\\.com/upload)"
+    status_code: 200
+    headers:
+      Content-Type: application/json
+    body: '{"code":0,"c":"0","errCode":"0"}'
+  - match: "^https?://(?:(?:beta-)?api\\.m\\.jd\\.com|api-ai\\.jd\\.com)/client\\.action\\?(?:.*&)?functionId=cfc_traces(?:&|$)"
+    status_code: 200
+    headers:
+      Content-Type: application/json
+    body: '{"result":"请求成功","resultCode":"1"}'
+  # 屏蔽刷视频「看视频赚现金」活动页
+  - match: "^https?://pro\\.m\\.jd\\.com/mall/active/3LdUeBmbQLYm1FK7rnv7E2tLuNLS/"
+    status_code: 200
+    headers:
+      Content-Type: text/html
+    body: ''
+  # 屏蔽广告弹窗、引导气泡、秒送冷启动气泡与底栏视频角标
+  - match: "^https?://(?:(?:beta-)?api\\.m\\.jd\\.com|api-ai\\.jd\\.com)/client\\.action\\?(?:.*&)?functionId=(?:queryPagePopWindow|babelGetGuideTips|getWidgetV\\d+|stationPullService|pendant|videoRedPacket|hourOrder_entrance_bubble|discoverCorner\\w*|bottomNavigationCorner\\w*)(?:&|$)"
+    status_code: 200
+    headers:
+      Content-Type: application/json
+    body: '{"code":"0","subCode":"0","isShow":"0","msg":"success","result":{},"success":true}'
+  # 底栏图标上轮播的「待领取 7元」「国补」角标与底栏冒出的「直播红包雨」气泡
+  - match: "^https?://(?:(?:beta-)?api\\.m\\.jd\\.com|api-ai\\.jd\\.com)/client\\.action\\?(?:.*&)?functionId=cornerCarousel(?:&|$)"
+    status_code: 200
+    headers:
+      Content-Type: application/json
+    body: '{"code":"0","bizCode":"0","message":"success","data":{"cornerInfoList":[]}}'
+  - match: "^https?://(?:(?:beta-)?api\\.m\\.jd\\.com|api-ai\\.jd\\.com)/client\\.action\\?(?:.*&)?functionId=getBubbleInfo(?:&|$)"
+    status_code: 200
+    headers:
+      Content-Type: application/json
+    body: '{"code":"0","result":[]}'
+  # 消息页图标靠左用的 1×1 透明图
+  - match: "^https?://storage\\.360buyimg\\.com/jdpure/blank\\.png"
+    status_code: 200
+    headers:
+      Content-Type: image/png
+    body: 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNgYGBgAAAABQABeqhXUAAAAABJRU5ErkJggg=='
+    binary: true
+  # 屏蔽首页搜索框里轮播的推广词
+  - match: "^https?://(?:(?:beta-)?api\\.m\\.jd\\.com|api-ai\\.jd\\.com)/client\\.action\\?(?:.*&)?functionId=searchBoxWord(?:&|$)"
+    status_code: 200
+    headers:
+      Content-Type: application/json
+    body: '{"code":"0","data":[],"list":[]}'
+  - match: "^https?://color\\.jddj\\.com/client\\.action\\?(?:.*&)?functionId=search_recommendRanking(?:&|$)"
+    status_code: 200
+    headers:
+      Content-Type: application/json
+    body: '{"code":"0","result":[]}'
+  # 屏蔽底栏「最高减15」动效角标与购物车右侧砸金蛋悬浮挂件
+  - match: "^https?://storage\\.jd\\.com/appcms/\\d+homeLabel\\w*\\.json"
+    status_code: 200
+    headers:
+      Content-Type: application/json
+    body: '{}'
+  - match: "^https?://storage\\.360buyimg\\.com/appcartsoa/(?:client/cart_egg_entry|datataro)\\.json"
+    status_code: 200
+    headers:
+      Content-Type: application/json
+    body: '{}'
+scriptings:
+  - http_response:
+      name: JDPure
+      match: "^https?://(?:(?:beta-)?api\\.m\\.jd\\.com|api-ai\\.jd\\.com|color\\.jddj\\.com)/(?:client\\.action|api)?\\?(?:[^#]*&)?functionId=(?:basicConfig|start|welcomeHome|personinfoBusiness|myOrderInfo|deliverLayer|orderTrackBusiness|getTabHomeInfo|queryFloorDataForColor|hours_home|hours_feeds_\\d+|hours_feeds_page|wmHome|dp\\w*|dianping\\w*|uniformRecommend\\w*|payFinish\\w*|getPayFinish\\w*|queryMessages\\w*|accountButtonV714|msgConfig|cart|qryAppBabelFloors|queryUpgradeMultiTab|myjdSetBusiness|jdDiscoveryFloorWithList|videoHb_newCustomerHbLayer|hotSearchTerms|wareBusiness|queryWechatDomainActivity_jsf)(?:&|$)"
+      script_url: https://cdn.jsdelivr.net/gh/LM-HK/egern-widgets@main/jdpure.js?v=1
+      timeout: 8
+      max_size: 2097152
+      body_required: true
+      env:
+        TOP_KEEP_TEJIA: '{{{顶栏保留特价}}}'
+        TOP_KEEP_NEW: '{{{顶栏保留新品}}}'
+        KEEP_WALLET: '{{{我的保留钱包}}}'
+  - http_request:
+      name: JDPure-Settings
+      match: "^https?://pro\\.m\\.jd\\.com/jdpure/"
+      script_url: https://cdn.jsdelivr.net/gh/LM-HK/egern-widgets@main/jdpure.js?v=1
+      timeout: 10
+      max_size: 65536
+      body_required: true
+      env:
+        TOP_KEEP_TEJIA: '{{{顶栏保留特价}}}'
+        TOP_KEEP_NEW: '{{{顶栏保留新品}}}'
+        KEEP_WALLET: '{{{我的保留钱包}}}'
+  - http_response:
+      name: JDPure-H5
+      match: "^https?://(?:pro|h5static)\\.m\\.jd\\.com/mall/active/(?:3qiRpDyYgnnYFbuzuTatBgbKdtFr|3ejBfFZtaQMQ4RYpBxHekmm9vyrs)/"
+      script_url: https://cdn.jsdelivr.net/gh/LM-HK/egern-widgets@main/jdpure.js?v=1
+      timeout: 8
+      max_size: 2097152
+      body_required: true
+      env:
+        TOP_KEEP_TEJIA: '{{{顶栏保留特价}}}'
+        TOP_KEEP_NEW: '{{{顶栏保留新品}}}'
+        KEEP_WALLET: '{{{我的保留钱包}}}'
+mitm:
+  hostnames:
+    - api.m.jd.com
+    - beta-api.m.jd.com
+    - api-ai.jd.com
+    - color.jddj.com
+    - pro.m.jd.com
+    - h5static.m.jd.com
+    - storage.jd.com
+    - storage.360buyimg.com
+    - mars.jd.com
+    - sh.jd.com
+    - ccc-x.jd.com
+    - uranus.jd.com
+    - saturn.jd.com
+    - perf.m.jd.com
+    - perf-lite.m.jd.com
+    - ex.m.jd.com
+    - cactus.jd.com
+    - h5speed.m.jd.com
+    - cltm.jd.com
+    - anti-sdk-report.m.jd.com
+    - dsap.jd.com
+    - mllog.jd.com
+    - policy.jd.com
+    - sgm-w.jd.com
+    - talos-transfer.jd.com
