@@ -102,6 +102,10 @@ https://cdn.jsdelivr.net/gh/LM-HK/egern-widgets@main/agentrouter-checkin.yaml
 
 https://cdn.jsdelivr.net/gh/LM-HK/egern-widgets@main/51cg-adblock.yaml
 
+## 大麦去开屏
+
+https://cdn.jsdelivr.net/gh/LM-HK/egern-widgets@main/damai-splash-adblock.yaml
+
 ## Telegram 跳转
 
 https://cdn.jsdelivr.net/gh/LM-HK/egern-widgets@main/telegram-redirect.yaml

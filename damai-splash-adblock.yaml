@@ -1,0 +1,12 @@
+name: 大麦去开屏
+description: 只去除大麦开屏广告，不动其他界面与功能。已缓存的开屏需清缓存或重装 App 才会消失。
+author: 小明
+dns: {}
+rules:
+  # 大麦开屏广告接口（返回开屏广告列表，实测接口：acs.m.taobao.com/gw/mtop.damai.wireless.home.welcome/1.3/）
+  - url_regex:
+      match: "^https?://acs\\.m\\.taobao\\.com/gw/mtop\\.damai\\.wireless\\.home\\.welcome/"
+      policy: REJECT
+mitm:
+  hostnames:
+    - acs.m.taobao.com
