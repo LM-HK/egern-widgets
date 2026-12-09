@@ -113,3 +113,7 @@ https://cdn.jsdelivr.net/gh/LM-HK/egern-widgets@main/telegram-redirect.yaml
 ## 京东去广告
 
 https://cdn.jsdelivr.net/gh/LM-HK/egern-widgets@main/jdpure.yaml
+
+## 淘宝去广告
+
+https://cdn.jsdelivr.net/gh/LM-HK/egern-widgets@main/taobao.yaml

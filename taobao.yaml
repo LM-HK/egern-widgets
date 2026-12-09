@@ -1,0 +1,379 @@
+name: 淘宝去广告
+description: 淘宝去广告与界面精简（移植自 xingjiu29 淘宝 Loon 插件）：开屏、首页金刚区图标栏与顶栏频道、信息流广告与营销卡片、消息页 AI 购物助手、购物车底部瀑布流、我的页、搜索页、商详页浮条、下单确认页轮播与顺手买、闪购页等。17 个开关在模块设置里调，默认全开。注：Loon 版里拦 QUIC 与非 TLS 的几条规则 Egern 写不出，已去掉；脚本本身不依赖它们。
+author: 杏九（Egern 移植）
+homepage: https://github.com/xingjiu29/Taobao
+compat_arguments:
+  hide_home_icon_bar: 'true'
+  tab_hide_shangou: 'true'
+  tab_hide_guobu: 'true'
+  tab_hide_double12: 'true'
+  tab_hide_fliggy: 'true'
+  tab_hide_chuanda: 'true'
+  tab_hide_jujia: 'true'
+  tab_hide_meishi: 'true'
+  tab_hide_shuma: 'true'
+  tab_hide_xinpin: 'true'
+  tab_hide_yundong: 'true'
+  tab_hide_meizhuang: 'true'
+  tab_hide_huwai: 'true'
+  tab_hide_muying: 'true'
+  tab_hide_qiche: 'true'
+  tab_hide_yuanchandi: 'true'
+  mine_hide_coupon_card: 'true'
+compat_arguments_desc: 17 个开关默认全开；关闭某一项即可恢复对应内容
+compat_arguments_schema:
+  hide_home_icon_bar:
+    name: 首页隐藏金刚区图标栏
+    description: 开启后移除首页「新人特惠 / 淘宝秒杀 / 领淘金币 / 阿里拍卖」图标栏
+    default_value: 'true'
+    options:
+      - 'true'
+      - 'false'
+  tab_hide_shangou:
+    name: 隐藏顶栏「闪购」
+    description: 开启后移除首页顶栏「闪购」频道
+    default_value: 'true'
+    options:
+      - 'true'
+      - 'false'
+  tab_hide_guobu:
+    name: 隐藏顶栏「国补」
+    description: 开启后移除首页顶栏「国补」频道
+    default_value: 'true'
+    options:
+      - 'true'
+      - 'false'
+  tab_hide_double12:
+    name: 隐藏顶栏「双12」
+    description: 开启后移除首页顶栏「双12 / 大促」频道
+    default_value: 'true'
+    options:
+      - 'true'
+      - 'false'
+  tab_hide_fliggy:
+    name: 隐藏顶栏「飞猪」
+    description: 开启后移除首页顶栏「飞猪」频道
+    default_value: 'true'
+    options:
+      - 'true'
+      - 'false'
+  tab_hide_chuanda:
+    name: 隐藏顶栏「穿搭」
+    description: 开启后移除首页顶栏「穿搭」频道
+    default_value: 'true'
+    options:
+      - 'true'
+      - 'false'
+  tab_hide_jujia:
+    name: 隐藏顶栏「居家」
+    description: 开启后移除首页顶栏「居家」频道
+    default_value: 'true'
+    options:
+      - 'true'
+      - 'false'
+  tab_hide_meishi:
+    name: 隐藏顶栏「美食」
+    description: 开启后移除首页顶栏「美食」频道
+    default_value: 'true'
+    options:
+      - 'true'
+      - 'false'
+  tab_hide_shuma:
+    name: 隐藏顶栏「数码」
+    description: 开启后移除首页顶栏「数码」频道
+    default_value: 'true'
+    options:
+      - 'true'
+      - 'false'
+  tab_hide_xinpin:
+    name: 隐藏顶栏「新品」
+    description: 开启后移除首页顶栏「新品」频道
+    default_value: 'true'
+    options:
+      - 'true'
+      - 'false'
+  tab_hide_yundong:
+    name: 隐藏顶栏「运动」
+    description: 开启后移除首页顶栏「运动」频道
+    default_value: 'true'
+    options:
+      - 'true'
+      - 'false'
+  tab_hide_meizhuang:
+    name: 隐藏顶栏「美妆」
+    description: 开启后移除首页顶栏「美妆」频道
+    default_value: 'true'
+    options:
+      - 'true'
+      - 'false'
+  tab_hide_huwai:
+    name: 隐藏顶栏「户外」
+    description: 开启后移除首页顶栏「户外」频道
+    default_value: 'true'
+    options:
+      - 'true'
+      - 'false'
+  tab_hide_muying:
+    name: 隐藏顶栏「母婴」
+    description: 开启后移除首页顶栏「母婴」频道
+    default_value: 'true'
+    options:
+      - 'true'
+      - 'false'
+  tab_hide_qiche:
+    name: 隐藏顶栏「汽车」
+    description: '开启后移除首页顶栏「汽车」频道（tabId: pindao_car）'
+    default_value: 'true'
+    options:
+      - 'true'
+      - 'false'
+  tab_hide_yuanchandi:
+    name: 隐藏顶栏「原产地」
+    description: '开启后移除首页顶栏「原产地」频道（tabId: pindao_yuanchandi）'
+    default_value: 'true'
+    options:
+      - 'true'
+      - 'false'
+  mine_hide_coupon_card:
+    name: 我的淘宝隐藏「领券中心」
+    description: 开启后移除我的淘宝「领券中心」卡片，关闭即可恢复显示
+    default_value: 'true'
+    options:
+      - 'true'
+      - 'false'
+rules:
+  # amdc 移动分发（appkey=21380790）直接拒绝，写在 amdc 直连前面
+  - url_regex:
+      match: "^https?://(?:amdc\\.(?:m|wapa)\\.taobao\\.com|\\d{1,3}(?:\\.\\d{1,3}){3}(?::\\d+)?)/amdc/mobileDispatch\\?.*appkey=21380790"
+      policy: REJECT
+  # 广告投放与追踪域名
+  - domain_suffix:
+      match: tanx.com
+      policy: REJECT
+  - domain:
+      match: adashx.m.taobao.com
+      policy: REJECT
+  - domain:
+      match: h-adashx.ut.taobao.com
+      policy: REJECT
+  - domain:
+      match: adashbc.ut.taobao.com
+      policy: REJECT
+  - domain:
+      match: adashxgc.ut.taobao.com
+      policy: REJECT
+  - domain:
+      match: mtl.alibaba-inc.com
+      policy: REJECT
+  # 淘宝核心业务直连
+  - domain:
+      match: amdc.m.taobao.com
+      policy: DIRECT
+  - domain:
+      match: amdc.wapa.taobao.com
+      policy: DIRECT
+  - domain:
+      match: atoken.m.taobao.com
+      policy: DIRECT
+  - domain:
+      match: ossgw.alicdn.com
+      policy: DIRECT
+  - domain:
+      match: hudong.alicdn.com
+      policy: DIRECT
+  # 淘宝调试探测 IP 直连
+  - ip_cidr:
+      match: 47.246.103.9/32
+      policy: DIRECT
+      no_resolve: true
+  - ip_cidr:
+      match: 47.246.103.10/32
+      policy: DIRECT
+      no_resolve: true
+  - ip_cidr:
+      match: 59.82.113.10/32
+      policy: DIRECT
+      no_resolve: true
+  - ip_cidr:
+      match: 59.82.113.39/32
+      policy: DIRECT
+      no_resolve: true
+  - ip_cidr:
+      match: 59.82.113.219/32
+      policy: DIRECT
+      no_resolve: true
+  - ip_cidr:
+      match: 59.82.113.252/32
+      policy: DIRECT
+      no_resolve: true
+  - ip_cidr:
+      match: 106.11.43.70/32
+      policy: DIRECT
+      no_resolve: true
+  - ip_cidr:
+      match: 106.11.43.138/32
+      policy: DIRECT
+      no_resolve: true
+  - ip_cidr:
+      match: 203.119.204.160/32
+      policy: DIRECT
+      no_resolve: true
+  # 淘宝全站与图片 CDN 直连（写在 REJECT 后面）
+  - domain_suffix:
+      match: alicdn.com
+      policy: DIRECT
+  - domain_suffix:
+      match: taobao.com
+      policy: DIRECT
+  - domain_suffix:
+      match: tmall.com
+      policy: DIRECT
+  - domain_suffix:
+      match: ele.me
+      policy: DIRECT
+header_rewrites:
+  # /gw/ 请求强制 gzip，避免服务端回字典压缩导致脚本解不开
+  - replace:
+      match: "^https?://(?:(?:acs|guide-acs|trade-acs)\\.m\\.taobao\\.com|waimai-guide\\.ele\\.me)/gw/"
+      name: Accept-Encoding
+      value: gzip
+      type: request
+  # 不让服务器用字典压缩（content-encoding: dcb）与 zstd 回包
+  - delete:
+      match: "^https?://(?:(?:acs|guide-acs|trade-acs)\\.m\\.taobao\\.com|waimai-guide\\.ele\\.me)/gw/"
+      name: available-dictionary
+      type: request
+  - delete:
+      match: "^https?://(?:(?:acs|guide-acs|trade-acs)\\.m\\.taobao\\.com|waimai-guide\\.ele\\.me)/gw/"
+      name: Available-Dictionary
+      type: request
+  - delete:
+      match: "^https?://(?:(?:acs|guide-acs|trade-acs)\\.m\\.taobao\\.com|waimai-guide\\.ele\\.me)/gw/"
+      name: x-zstd
+      type: request
+  - delete:
+      match: "^https?://(?:(?:acs|guide-acs|trade-acs)\\.m\\.taobao\\.com|waimai-guide\\.ele\\.me)/gw/"
+      name: X-Zstd
+      type: request
+map_locals:
+  # 开屏、弹窗、菜鸟广告类 mtop 接口本地回空成功，不连网
+  - match: "^https?://(?:poplayer\\.template\\.alibaba\\.com/|(?:(?:acs|guide-acs|trade-acs)\\.m\\.taobao\\.com|waimai-guide\\.ele\\.me)/gw/mtop\\.(?:taobao\\.wireless\\.home\\.splash\\.awesome\\.get|taobao\\.homepage\\.miniapp\\.secondfloor\\.getconfig|taobao\\.auge\\.delivery\\.private\\.popup\\.control|taobao\\.social\\.pop\\.get|taobao\\.detail\\.assistant\\.float\\.get|taobao\\.wireless\\.home\\.pop\\.fatigue\\.record|alsc\\.upp\\.tbet\\.(?:send|floatrodassetquery)|cainiao\\.pickup\\.xy\\.query\\.user\\.growth|cnmd\\.pickup\\.ads\\.show\\.queryadvertisement|cnmd\\.cnt\\.netflow\\.ads\\.show|cnmd\\.pickup\\.ads\\.reply\\.replyexpose\\.batch|(?:cnt|cainiao\\.nbnetflow)\\.reply\\.taouser\\.expose\\.mreply|cainiao\\.pickup\\.(?:identity\\.popup\\.getnextpopupforidentitycode|popup\\.getnextpickuppopup|xiaoyuan\\.queryorderawardpopup|xy\\.resource\\.home\\.footer)|com\\.cainiao\\.pickup\\.user\\.queryusergrowthadvertise)/)"
+    status_code: 200
+    headers:
+      Content-Type: application/json;charset=UTF-8
+    body: '{"ret":["SUCCESS::调用成功"],"data":{},"v":"1.0"}'
+scriptings:
+  - http_request:
+      name: Taobao-Intercept
+      match: "^https?://(?:acs|guide-acs|trade-acs)\\.m\\.taobao\\.com/gw/mtop\\.relationrecommend\\.newfacerecommend\\.recommend/"
+      script_url: https://cdn.jsdelivr.net/gh/LM-HK/egern-widgets@main/taobao.js?v=1
+      timeout: 5
+      max_size: 65536
+      body_required: true
+  - http_response:
+      name: Taobao-Home
+      match: "^https?://(?:acs|guide-acs|trade-acs)\\.m\\.taobao\\.com/gw/mtop\\.(?:taobao\\.wireless\\.home\\.(?:newface\\.(?:awesome|stream)\\.(?:get|newget)|awesome\\.(?:get|recommend|homepage\\.recommend|update)|refresh)|relationrecommend\\.newfacerecommend\\.recommend)/"
+      script_url: https://cdn.jsdelivr.net/gh/LM-HK/egern-widgets@main/taobao.js?v=1
+      timeout: 10
+      max_size: 2097152
+      body_required: true
+      env:
+        hide_home_icon_bar: '{{{hide_home_icon_bar}}}'
+        tab_hide_shangou: '{{{tab_hide_shangou}}}'
+        tab_hide_guobu: '{{{tab_hide_guobu}}}'
+        tab_hide_double12: '{{{tab_hide_double12}}}'
+        tab_hide_fliggy: '{{{tab_hide_fliggy}}}'
+        tab_hide_chuanda: '{{{tab_hide_chuanda}}}'
+        tab_hide_jujia: '{{{tab_hide_jujia}}}'
+        tab_hide_meishi: '{{{tab_hide_meishi}}}'
+        tab_hide_shuma: '{{{tab_hide_shuma}}}'
+        tab_hide_xinpin: '{{{tab_hide_xinpin}}}'
+        tab_hide_yundong: '{{{tab_hide_yundong}}}'
+        tab_hide_meizhuang: '{{{tab_hide_meizhuang}}}'
+        tab_hide_huwai: '{{{tab_hide_huwai}}}'
+        tab_hide_muying: '{{{tab_hide_muying}}}'
+        tab_hide_qiche: '{{{tab_hide_qiche}}}'
+        tab_hide_yuanchandi: '{{{tab_hide_yuanchandi}}}'
+        mine_hide_coupon_card: '{{{mine_hide_coupon_card}}}'
+  - http_response:
+      name: Taobao-Mine
+      match: "^https?://(?:acs|guide-acs|trade-acs)\\.m\\.taobao\\.com/gw/mtop\\.taobao\\.(?:reborn\\.mclaren(?:\\.(?:async|stream|pageback\\.stream))?|mclaren\\.menue\\.(?:get|general\\.view)|volvo\\.mytaobao)/"
+      script_url: https://cdn.jsdelivr.net/gh/LM-HK/egern-widgets@main/taobao.js?v=1
+      timeout: 10
+      max_size: 2097152
+      body_required: true
+      env:
+        hide_home_icon_bar: '{{{hide_home_icon_bar}}}'
+        tab_hide_shangou: '{{{tab_hide_shangou}}}'
+        tab_hide_guobu: '{{{tab_hide_guobu}}}'
+        tab_hide_double12: '{{{tab_hide_double12}}}'
+        tab_hide_fliggy: '{{{tab_hide_fliggy}}}'
+        tab_hide_chuanda: '{{{tab_hide_chuanda}}}'
+        tab_hide_jujia: '{{{tab_hide_jujia}}}'
+        tab_hide_meishi: '{{{tab_hide_meishi}}}'
+        tab_hide_shuma: '{{{tab_hide_shuma}}}'
+        tab_hide_xinpin: '{{{tab_hide_xinpin}}}'
+        tab_hide_yundong: '{{{tab_hide_yundong}}}'
+        tab_hide_meizhuang: '{{{tab_hide_meizhuang}}}'
+        tab_hide_huwai: '{{{tab_hide_huwai}}}'
+        tab_hide_muying: '{{{tab_hide_muying}}}'
+        tab_hide_qiche: '{{{tab_hide_qiche}}}'
+        tab_hide_yuanchandi: '{{{tab_hide_yuanchandi}}}'
+        mine_hide_coupon_card: '{{{mine_hide_coupon_card}}}'
+  - http_response:
+      name: Taobao-Detail
+      match: "^https?://(?:acs|guide-acs|trade-acs)\\.m\\.taobao\\.com/gw/mtop\\.(?:trade\\.(?:query|update)\\.bag|relationrecommend\\.wirelessrecommend\\.recommend/(?:1|2)\\.0|taobao\\.detail\\.data\\.get|taobao\\.newbuy\\.data\\.(?:adjust|build)|trade\\.order\\.build|taobao\\.bentley\\.plugin\\.account\\.batch|taobao\\.wireless\\.amp\\.imba\\.sync\\.rebase|taobao\\.alimp\\.bentley\\.msg\\.deliver|taobao\\.shot\\.resources\\.load)/"
+      script_url: https://cdn.jsdelivr.net/gh/LM-HK/egern-widgets@main/taobao.js?v=1
+      timeout: 15
+      max_size: 2097152
+      body_required: true
+      env:
+        hide_home_icon_bar: '{{{hide_home_icon_bar}}}'
+        tab_hide_shangou: '{{{tab_hide_shangou}}}'
+        tab_hide_guobu: '{{{tab_hide_guobu}}}'
+        tab_hide_double12: '{{{tab_hide_double12}}}'
+        tab_hide_fliggy: '{{{tab_hide_fliggy}}}'
+        tab_hide_chuanda: '{{{tab_hide_chuanda}}}'
+        tab_hide_jujia: '{{{tab_hide_jujia}}}'
+        tab_hide_meishi: '{{{tab_hide_meishi}}}'
+        tab_hide_shuma: '{{{tab_hide_shuma}}}'
+        tab_hide_xinpin: '{{{tab_hide_xinpin}}}'
+        tab_hide_yundong: '{{{tab_hide_yundong}}}'
+        tab_hide_meizhuang: '{{{tab_hide_meizhuang}}}'
+        tab_hide_huwai: '{{{tab_hide_huwai}}}'
+        tab_hide_muying: '{{{tab_hide_muying}}}'
+        tab_hide_qiche: '{{{tab_hide_qiche}}}'
+        tab_hide_yuanchandi: '{{{tab_hide_yuanchandi}}}'
+        mine_hide_coupon_card: '{{{mine_hide_coupon_card}}}'
+  - http_response:
+      name: Taobao-FlashBuy
+      match: "^https?://waimai-guide\\.ele\\.me/gw/mtop\\.alsc\\.(?:eleme\\.miniapp\\.(?:collection\\.)?homepagev1(?:\\.meishi)?|channel\\.eat\\.homepagev1|card\\.carddatarecallfacade|newretail\\.drug\\.channelv1(?:\\.collection)?)/"
+      script_url: https://cdn.jsdelivr.net/gh/LM-HK/egern-widgets@main/taobao.js?v=1
+      timeout: 15
+      max_size: 2097152
+      body_required: true
+      env:
+        hide_home_icon_bar: '{{{hide_home_icon_bar}}}'
+        tab_hide_shangou: '{{{tab_hide_shangou}}}'
+        tab_hide_guobu: '{{{tab_hide_guobu}}}'
+        tab_hide_double12: '{{{tab_hide_double12}}}'
+        tab_hide_fliggy: '{{{tab_hide_fliggy}}}'
+        tab_hide_chuanda: '{{{tab_hide_chuanda}}}'
+        tab_hide_jujia: '{{{tab_hide_jujia}}}'
+        tab_hide_meishi: '{{{tab_hide_meishi}}}'
+        tab_hide_shuma: '{{{tab_hide_shuma}}}'
+        tab_hide_xinpin: '{{{tab_hide_xinpin}}}'
+        tab_hide_yundong: '{{{tab_hide_yundong}}}'
+        tab_hide_meizhuang: '{{{tab_hide_meizhuang}}}'
+        tab_hide_huwai: '{{{tab_hide_huwai}}}'
+        tab_hide_muying: '{{{tab_hide_muying}}}'
+        tab_hide_qiche: '{{{tab_hide_qiche}}}'
+        tab_hide_yuanchandi: '{{{tab_hide_yuanchandi}}}'
+        mine_hide_coupon_card: '{{{mine_hide_coupon_card}}}'
+mitm:
+  hostnames:
+    - acs.m.taobao.com
+    - guide-acs.m.taobao.com
+    - trade-acs.m.taobao.com
+    - waimai-guide.ele.me
+    - poplayer.template.alibaba.com
