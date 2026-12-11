@@ -2795,7 +2795,12 @@ function servicePolicyCandidates(serviceId, category) {
     ],
 
     pickle: [
-      // Glass fork: Pickle 是海外 AI，走代理不走直连；有 Pickle 分组优先，没有就落到 commonAI 的 AI 分组
+      // Glass fork: 用户 Pickle 实际走花云香港高级节点，放最前面；节点名对不上就落到花云香港分组，再不行落到 commonAI 的 AI 分组
+      "香港高级",
+      "🇭🇰 香港高级",
+      "香港高级 1",
+      "🇭🇰 香港高级 1",
+      "花云香港",
       "Pickle",
       "pickle",
       "PICKLE",
