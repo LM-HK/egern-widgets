@@ -643,6 +643,23 @@ export default async function (ctx) {
       result = LMT_POLICY;
     } else if (type === "ai" && AI_POLICY) {
       result = AI_POLICY;
+    } else if (id === "pickle") {
+      // Glass fork: Pickle 必须走香港出口。隐藏分组名传给 ctx.http 时 Egern 可能不认、悄悄落到默认路由（实测显示 SG），
+      // 所以逐个候选验出口地区，只认真正从 HK 出去的；都不行再退回原来的首个可用策略
+      const candidates = dedupeCandidates(servicePolicyCandidates(id, type));
+      for (let index = 0; index < candidates.length; index += 1) {
+        const candidate = candidates[index];
+        if (await probePolicy(candidate)) {
+          const exit = await getPolicyExit(candidate);
+          if (exit && exit.countryCode === "HK") {
+            result = candidate;
+            break;
+          }
+        }
+      }
+      if (!result) {
+        result = await firstWorkingPolicy(candidates);
+      }
     } else {
       result = await firstWorkingPolicy(
         servicePolicyCandidates(id, type)
