@@ -2795,7 +2795,8 @@ function servicePolicyCandidates(serviceId, category) {
     ],
 
     pickle: [
-      // Glass fork: 用户 Pickle 实际走花云香港高级节点，放最前面；节点名对不上就落到花云香港分组，再不行落到 commonAI 的 AI 分组
+      // Glass fork: 按用户 2026-12-12 最新配置，Pickle 规则（picklemem.com）走「花云香港高级」分组，放最前面
+      "花云香港高级",
       "香港高级",
       "🇭🇰 香港高级",
       "香港高级 1",
