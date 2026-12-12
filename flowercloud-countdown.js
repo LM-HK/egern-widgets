@@ -136,10 +136,10 @@ export default async function(ctx) {
 
   return {
     type: 'widget',
-    ...(glass ? { backgroundColor: '#00000000' } : {
+    ...({
       backgroundGradient: {
         type: 'linear',
-        colors: ['#F7F9FC', '#E9EFF7'],
+        colors: [{ light: '#FCFDFF', dark: '#1B2A42' }, { light: '#EDF3FA', dark: '#101A2C' }],
         startPoint: { x: 0, y: 0 },
         endPoint: { x: 1, y: 1 }
       }
