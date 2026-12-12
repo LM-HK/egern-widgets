@@ -88,7 +88,7 @@ export default async function(ctx) {
       type: 'stack', direction: 'row', alignItems: 'center', gap: 6,
       children: [
         { type: 'image', src: 'sf-symbol:hourglass', color: '#FF9500', width: 16, height: 16 },
-        { type: 'text', text: plan, font: { size: 'headline', weight: 'bold' }, textColor: '#FFFFFF' }
+        { type: 'text', text: plan, font: { size: 'headline', weight: 'bold' }, textColor: '#1C1C1E' }
       ]
     },
     { type: 'spacer', length: 8 },
@@ -96,9 +96,9 @@ export default async function(ctx) {
     {
       type: 'stack', direction: 'row', alignItems: 'center', gap: 4,
       children: [
-        { type: 'text', text: bigNum, font: { size: 44, weight: 'bold' }, textColor: '#FFFFFF' },
-        { type: 'text', text: '天', font: { size: 20, weight: 'medium' }, textColor: '#FFFFFF' },
-        { type: 'text', text: status, font: { size: 'subheadline' }, textColor: '#FFFFFF' }
+        { type: 'text', text: bigNum, font: { size: 44, weight: 'bold' }, textColor: '#1C1C1E' },
+        { type: 'text', text: '天', font: { size: 20, weight: 'medium' }, textColor: '#1C1C1E' },
+        { type: 'text', text: status, font: { size: 'subheadline' }, textColor: '#3A3A3C' }
       ]
     }
   ];
@@ -112,7 +112,7 @@ export default async function(ctx) {
     children.push({
       type: 'stack', direction: 'row', alignItems: 'center', gap: 6,
       children: [
-        { type: 'text', text: bar, font: { size: 'footnote' }, textColor: '#FFFFFF' },
+        { type: 'text', text: bar, font: { size: 'footnote' }, textColor: '#FF9500' },
         { type: 'text', text: Math.round(pct * 100) + '%', font: { size: 'footnote', weight: 'bold' }, textColor: '#34C759' }
       ]
     });
@@ -120,7 +120,7 @@ export default async function(ctx) {
     children.push({
       type: 'text',
       text: '服务期 ' + shortDate(start) + '–' + shortDate(expire) + ' · 已用 ' + Math.max(0, elapsed) + ' 天 / 共 ' + totalDays + ' 天',
-      font: { size: 'footnote' }, textColor: '#FFFFFF'
+      font: { size: 'footnote' }, textColor: '#636366'
     });
   }
 
@@ -129,8 +129,8 @@ export default async function(ctx) {
   children.push({
     type: 'stack', direction: 'row', alignItems: 'center', gap: 4,
     children: [
-      { type: 'text', text: '到期 ' + expireStr, font: { size: 'caption1' }, textColor: '#FFFFFF' },
-      { type: 'text', text: '· 续费 ' + fee, font: { size: 'caption1' }, textColor: '#FFFFFF' }
+      { type: 'text', text: '到期 ' + expireStr, font: { size: 'caption1' }, textColor: '#636366' },
+      { type: 'text', text: '· 续费 ' + fee, font: { size: 'caption1' }, textColor: '#636366' }
     ]
   });
 
@@ -139,7 +139,7 @@ export default async function(ctx) {
     ...(glass ? {} : {
       backgroundGradient: {
         type: 'linear',
-        colors: ['#1A1A2E', '#16213E'],
+        colors: ['#F7F9FC', '#E9EFF7'],
         startPoint: { x: 0, y: 0 },
         endPoint: { x: 1, y: 1 }
       }
