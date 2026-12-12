@@ -228,7 +228,7 @@ export default async function (ctx) {
   const env = ctx.env || {};
   // 透明版：WIDGET_STYLE=glass（默认）去掉根背景、卡片半透明；classic 为原版
   const glass = String(env.WIDGET_STYLE || "glass").trim().toLowerCase() !== "classic";
-  const rootBackground = () => glass ? {} : { backgroundColor };
+  const rootBackground = () => ({ backgroundGradient: { type: 'linear', colors: [{ light: '#FCFDFF', dark: '#1B2A42' }, { light: '#EDF3FA', dark: '#101A2C' }], stops: [0, 1], startPoint: { x: 0.5, y: 0 }, endPoint: { x: 0.5, y: 1 } } });
   const provinceCode = normalizeProvince(getEnv(env, ['PROVINCE', 'PROVINCE_ID', 'province'], '32'));
   const cityName = getEnv(env, ['CITY', 'city'], '无锡');
   const explicitArea = (() => {
