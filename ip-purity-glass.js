@@ -487,7 +487,7 @@ function traitView(t, size) {
 function root(children, padding, m) {
   return {
     type: 'widget',
-    backgroundColor: m.glass ? C.transparent : C.bg,
+    backgroundGradient: { type: 'linear', colors: [{ light: '#FCFDFF', dark: '#1B2A42' }, { light: '#EDF3FA', dark: '#101A2C' }], stops: [0, 1], startPoint: { x: 0.5, y: 0 }, endPoint: { x: 0.5, y: 1 } },
     padding,
     gap: 0,
     url: SITE_URL,
@@ -709,7 +709,7 @@ function errorWidget(family, cfg, err) {
   }
   return {
     ...base,
-    backgroundColor: cfg.glass ? C.transparent : C.bg,
+    backgroundGradient: { type: 'linear', colors: [{ light: '#FCFDFF', dark: '#1B2A42' }, { light: '#EDF3FA', dark: '#101A2C' }], stops: [0, 1], startPoint: { x: 0.5, y: 0 }, endPoint: { x: 0.5, y: 1 } },
     padding: 14,
     gap: 6,
     children: [
