@@ -136,12 +136,14 @@ export default async function(ctx) {
 
   return {
     type: 'widget',
-    backgroundGradient: {
-      type: 'linear',
-      colors: ['#F7F9FC', '#E9EFF7'],
-      startPoint: { x: 0, y: 0 },
-      endPoint: { x: 1, y: 1 }
-    },
+    ...(glass ? { backgroundColor: '#00000000' } : {
+      backgroundGradient: {
+        type: 'linear',
+        colors: ['#F7F9FC', '#E9EFF7'],
+        startPoint: { x: 0, y: 0 },
+        endPoint: { x: 1, y: 1 }
+      }
+    }),
     padding: paddingVal,
     refreshAfter: new Date(Date.now() + 60 * 60 * 1000),
     children
