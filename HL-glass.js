@@ -161,7 +161,7 @@ export default async function(ctx) {
   if (todayHoliday) finalHolidayText = `今日${todayHoliday} | 距 ${finalHolidayText}`;
 
   return {
-    type: 'widget', padding: [10, 12], url: 'calshow://', backgroundColor: glass ? C.transparent : C.bg, 
+    type: 'widget', padding: [10, 12], url: 'calshow://', backgroundGradient: { type: 'linear', colors: [{ light: '#FCFDFF', dark: '#1B2A42' }, { light: '#EDF3FA', dark: '#101A2C' }], stops: [0, 1], startPoint: { x: 0.5, y: 0 }, endPoint: { x: 0.5, y: 1 } }, 
     children: [
       { 
         type: 'stack', direction: 'row', alignItems: 'center', gap: 4, 
