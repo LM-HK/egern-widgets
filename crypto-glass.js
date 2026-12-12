@@ -54,7 +54,7 @@ export default async function(ctx) {
 
   // Glass fork: WIDGET_STYLE=glass（默认）根背景透明；classic 为原版实色背景
   const glass = String(ctx.env?.WIDGET_STYLE || 'glass').trim().toLowerCase() !== 'classic';
-  const rootBg = glass ? { backgroundColor: '#00000000' } : { backgroundColor: theme.bg };
+  const rootBg = { backgroundGradient: { type: 'linear', colors: [{ light: '#FCFDFF', dark: '#1B2A42' }, { light: '#EDF3FA', dark: '#101A2C' }], stops: [0, 1], startPoint: { x: 0.5, y: 0 }, endPoint: { x: 0.5, y: 1 } } };
 
   // 没有传入尺寸时（例如脚本预览），按小尺寸处理
   const widgetFamily = ctx.widgetFamily || "systemSmall";
