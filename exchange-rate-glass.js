@@ -101,7 +101,7 @@ export default async function(ctx) {
         direction: "row",
         alignItems: "center",
         children: [
-          { type: "text", text: item.name, font: { size: "subheadline", weight: "medium" }, textColor: "#FFFFFF", flex: 1 },
+          { type: "text", text: item.name, font: { size: "subheadline", weight: "medium" }, textColor: "#1C1C1E", flex: 1 },
           { type: "text", text: item.rate, font: { size: "subheadline", weight: "bold" }, textColor: "#34C759" }
         ]
       });
@@ -136,7 +136,7 @@ export default async function(ctx) {
           direction: "row",
           alignItems: "center",
           children: [
-            { type: "text", text: item.name, font: { size: isSmall ? "footnote" : "subheadline", weight: "medium" }, textColor: "#FFFFFF", flex: 1 },
+            { type: "text", text: item.name, font: { size: isSmall ? "footnote" : "subheadline", weight: "medium" }, textColor: "#1C1C1E", flex: 1 },
             { type: "text", text: item.rate, font: { size: isSmall ? "footnote" : "subheadline", weight: "bold" }, textColor: "#34C759" }
           ]
         });
@@ -150,10 +150,10 @@ export default async function(ctx) {
   // 构建最终配置
   return {
     type: "widget",
-    ...(glass ? {} : {
+    ...({
       backgroundGradient: {
         type: "linear",
-        colors: ["#1A1A2E", "#16213E"],
+        colors: [{ light: "#FCFDFF", dark: "#1B2A42" }, { light: "#EDF3FA", dark: "#101A2C" }],
         startPoint: { x: 0, y: 0 },
         endPoint: { x: 1, y: 1 }
       }
@@ -169,7 +169,7 @@ export default async function(ctx) {
         gap: 6,
         children: [
           { type: "image", src: "sf-symbol:banknote.fill", color: "#FF9500", width: 16, height: 16 },
-          { type: "text", text: titleText, font: { size: "headline", weight: "bold" }, textColor: "#FFFFFF" }
+          { type: "text", text: titleText, font: { size: "headline", weight: "bold" }, textColor: "#1C1C1E" }
         ]
       },
       { type: "spacer", length: titleSpacing },
