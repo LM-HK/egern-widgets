@@ -4,3 +4,4 @@ author: "雯雯"
 rules:
   - domain_keyword: {match: "oecim", policy: REJECT}
   - domain_suffix: {match: "sf-ssp.tiktokcdn-us.com", policy: REJECT}
+  - domain_keyword: {match: "oec16", policy: REJECT}
