@@ -1,0 +1,6 @@
+name: TikTok活动弹窗拦截
+description: 拦截 TikTok 活动/Rewards 弹窗（如 NFL leaderboard 90M）和 SSP 广告请求，不影响刷视频。拦截 oecim 商业活动接口与 sf-ssp 广告接口；商城/Rewards 相关功能可能受影响，关掉模块即恢复。
+author: "雯雯"
+rules:
+  - domain_keyword: {match: "oecim", policy: REJECT}
+  - domain_suffix: {match: "sf-ssp.tiktokcdn-us.com", policy: REJECT}
