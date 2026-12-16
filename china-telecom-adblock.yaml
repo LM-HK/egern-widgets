@@ -1,9 +1,23 @@
 name: 中国电信去广告
-description: 去除中国电信 App 与掌厅开屏广告。原版 rewrites 段在 Egern 模块里不生效，已改成 rules 拦截。已缓存的开屏需清缓存或重装 App 才会消失。
+description: >-
+  去除中国电信 App、掌厅欢迎页与天翼云盘的开屏广告。开屏接口和开屏素材不再直接断连 REJECT，改由脚本返回 200
+  空 JSON / 1x1 透明图：断连会让 App 回落到本地缓存或兜底开屏，这正是「时好时坏」的原因。已缓存的开屏素材需清缓存或重装 App
+  才会彻底消失。只动开屏与已知广告域名，不碰查话费、流量、宽带等业务接口。
 author: "小明（原作者：奶思 · Egern adaptation: ErrBin）"
 homepage: https://github.com/fmz200/wool_scripts
 icon: https://egern.pages.dev/assets/icons/fmz200/wool_scripts/Loon/plugin/split/partZ/ChinaTelecom.webp
+scriptings:
+  # 开屏接口：掌厅欢迎页整个路径（/zt-app/welcome/，含 .*Animation 动画素材）+ 天翼云盘开屏横幅接口。
+  # 不能用 REJECT：断连/404 会让 App 回落到本地缓存或兜底开屏，
+  # 于是「无后台冷启动第一次进」仍弹一次开屏 —— 就是用户说的「时好时坏」。
+  # 素材类返回 1x1 透明 GIF（等价 reject-img），配置类返回空 JSON（等价 reject-dict）。
+  - http_request:
+      name: "中国电信去开屏"
+      script_url: https://cdn.jsdelivr.net/gh/LM-HK/egern-widgets@main/china-telecom-adblock.js
+      timeout: 10
+      match: ^https?:\/\/(zt-app\.go189\.cn\/zt-app\/welcome\/|api\.cloud\.189\.cn\/guns\/getOpenscreenBanners)
 rules:
+  # 集团广告域名（纯广告域名，拦掉不影响业务）
   - domain:
       match: ad.21cn.com
       policy: REJECT
@@ -16,6 +30,7 @@ rules:
   - domain:
       match: adshows.21cn.com
       policy: REJECT
+  # 广告服务器 IP
   - ip_cidr:
       match: 122.229.8.47/32
       policy: REJECT
@@ -24,15 +39,12 @@ rules:
       match: 122.229.29.89/32
       policy: REJECT
       no_resolve: true
-  # 中国电信 App 开屏接口（原版用 rewrites 段返回 404，Egern 模块不认该键，改成 rules 拦截）
+  # 中国电信 App 的静态开屏页资源（原版 rewrites 段在 Egern 模块里不认该键，改成 rules 拦截）
   - url_regex:
       match: "^https?://cloud\\.189\\.cn/include/splash/"
-      policy: REJECT
-  # 掌厅开屏动画（原版用 url_rewrites 跳转到不存在的地址，改成直接拦截）
-  - url_regex:
-      match: "^https?://zt-app\\.go189\\.cn/zt-app/welcome/.*[Aa]nimation"
       policy: REJECT
 mitm:
   hostnames:
     - cloud.189.cn
+    - api.cloud.189.cn
     - zt-app.go189.cn
