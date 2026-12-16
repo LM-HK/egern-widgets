@@ -1,18 +1,35 @@
 name: 高德地图去开屏
-description: 只去除高德地图开屏广告，不动其他界面与功能。已缓存的开屏需清缓存或重装 App 才会消失。
+description: 只去除高德地图开屏广告，不动其他界面与功能。开屏初始化/配置接口改为直接返回 200 空 JSON（不做断连 REJECT，避免高德回落到本地兜底开屏），并拦截开屏预加载接口与开屏素材 CDN。App 里已缓存的开屏素材可能需要清缓存或重装 App 才会彻底消失。
 author: "小明（原作者：奶思 · Egern adaptation: ErrBin）"
 homepage: https://github.com/fmz200/wool_scripts
 icon: https://egern.pages.dev/assets/icons/fmz200/wool_scripts/Loon/plugin/split/partG/AutoNavi.webp
+scriptings:
+  # 开屏广告初始化/预加载/下发接口：直接返回 200 空 JSON，让高德认为「无开屏广告」。
+  # 这里不能用 REJECT：断连会让高德回落到本地缓存的兜底开屏，正好就是冷启动第一次仍弹开屏的原因。
+  - http_request:
+      name: "高德去开屏"
+      script_url: https://cdn.jsdelivr.net/gh/LM-HK/egern-widgets@main/amap-splash-adblock.js
+      timeout: 10
+      match: (?i:^https?:\/\/[^/]+\.amap\.com\/ws\/(shield\/dsp\/app\/startup\/init|valueadded\/alimama\/splash_screen|aos\/alimama\/splash_screen))
 rules:
-  # 高德开屏广告初始化接口（返回开屏广告配置）
-  - url_regex:
-      match: "^https?://m5\\.amap\\.com/ws/shield/dsp/app/startup/init"
+  # 阿里妈妈开屏信息域名（纯广告域名，拦掉不影响地图、导航、搜索等正常功能）
+  - domain_suffix:
+      match: amap-aos-info-nogw.amap.com
       policy: REJECT
-  # 阿里妈妈开屏广告接口
+  # 开屏素材图片 CDN（开屏图、开屏视频封面都从这里下发）
+  - domain_suffix:
+      match: free-aos-cdn-image.amap.com
+      policy: REJECT
+  - domain_suffix:
+      match: optimus-ads.amap.com
+      policy: REJECT
+  # 开屏素材文件（兜底再按路径拦一次）
   - url_regex:
-      match: "^https?://amap-aos-info-nogw\\.amap\\.com/ws/aos/alimama/splash_screen_rt"
+      match: "^https?://optimus-ads\\.amap\\.com/uploadimg/"
       policy: REJECT
 mitm:
   hostnames:
-    - m5.amap.com
+    - m*.amap.com
     - amap-aos-info-nogw.amap.com
+    - optimus-ads.amap.com
+    - free-aos-cdn-image.amap.com
