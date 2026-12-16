@@ -117,3 +117,7 @@ https://cdn.jsdelivr.net/gh/LM-HK/egern-widgets@main/jdpure.yaml
 ## 淘宝去广告
 
 https://cdn.jsdelivr.net/gh/LM-HK/egern-widgets@main/taobao.yaml
+
+## 微信小程序去广告（增强版）
+
+https://cdn.jsdelivr.net/gh/LM-HK/egern-widgets@main/wechat-mini-ads.yaml

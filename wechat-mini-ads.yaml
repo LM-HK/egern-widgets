@@ -1,0 +1,1029 @@
+# Source: https://raw.githubusercontent.com/fmz200/wool_scripts/main/Loon/plugin/WeChatMiniAds.plugin
+# Author: 奶思 | License: GPL-3.0
+# Egern adaptation: Egern Hub
+# Declarative: https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Script/lodepuly/WexinMiniPrograms/FamilyMart/FamilyMart.js -> https://egern.pages.dev/scripts/Repcz/Tool/Loon/Script/FamilyMart/FamilyMart.js
+# Declarative: https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Script/lodepuly/WexinMiniPrograms/lawson/lawson.js -> https://egern.pages.dev/scripts/Repcz/Tool/Loon/Script/lawson/lawson.js
+# Declarative: https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Script/lodepuly/WexinMiniPrograms/coco/coco.js -> https://egern.pages.dev/scripts/Repcz/Tool/Loon/Script/coco/coco.js
+# Declarative: https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Script/lodepuly/WexinMiniPrograms/qingju/qingju.js -> https://egern.pages.dev/scripts/Repcz/Tool/Loon/Script/qingju/qingju.js
+# Declarative: https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Script/lodepuly/WexinMiniPrograms/alittle-tea/alittle-tea.js -> https://egern.pages.dev/scripts/Repcz/Tool/Loon/Script/alittle-tea/alittle-tea.js
+# Declarative: https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Script/lodepuly/WexinMiniPrograms/M_Stand/M_Stand.js -> https://egern.pages.dev/scripts/Repcz/Tool/Loon/Script/M_Stand/M_Stand.js
+# Declarative: https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Script/lodepuly/WexinMiniPrograms/T3/T3.js -> https://egern.pages.dev/scripts/Repcz/Tool/Loon/Script/T3/T3.js
+# Declarative: https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Script/lodepuly/WexinMiniPrograms/ming/ming.js -> https://egern.pages.dev/scripts/Repcz/Tool/Loon/Script/ming/ming.js
+# 增强整理（小明自用）：原版一条不删 —— 6 条 rules、107 条 rewrites、8 条 body_rewrites、4 个脚本、86 个 MITM 域名全部保留；
+# 另加：肯德基+ / 肯德基自助 3 条（上游原为注释状态）、顺丰速运+ 积分星球/直播 2 条、滴滴出行小程序脚本 1 条，MITM 域名 86 → 92。
+name: 微信小程序去广告（增强版）
+description: 上游「微信小程序去广告」（奶思 / Egern Hub 适配）的完整自用增强版：原版 6 条 rules、107 条 rewrites、8 条 body_rewrites、
+  4 个脚本、86 个 MITM 域名一条不删；其上启用原版注释掉的肯德基+ / 肯德基自助 3 条规则、补顺丰速运+ 积分星球与直播广告位 2 条、
+  新增滴滴出行小程序去广告脚本（common.diditaxi.com.cn/common/v5），MITM 域名合计 92 个。
+author: '可莉🅥[https://gitlab.com/lodepuly/vpn_tool/-/blob/master/README.md], Repcz[https://github.com/Repcz] · Egern
+  adaptation: Egern Hub · 增强整理: 小明'
+homepage: https://gitlab.com/lodepuly/vpn_tool/-/blob/master/README.md
+icon: https://egern.pages.dev/assets/icons/fmz200/wool_scripts/Loon/plugin/WeChatMiniAds.webp
+rules:
+# 微信小程序通用规则
+- domain:
+    match: wxsnsdy.wxs.qq.com
+    policy: REJECT
+- domain:
+    match: wxsmsdy.video.qq.com
+    policy: REJECT
+- domain:
+    match: wxsnsdythumb.wxs.qq.com
+    policy: REJECT
+# 收钱吧广告
+- domain:
+    match: ads-shopping.shouqianba.com
+    policy: REJECT
+# 猫眼电影
+- domain:
+    match: ad.maoyan.com
+    policy: REJECT
+# 捷停车 @怎么肥事
+- domain:
+    match: e.jparking.cn
+    policy: REJECT
+rewrites:
+# 企迈点单系统
+- match: ^https:\/\/webapi\.qmai\.cn\/web\/catering\/advertising\/
+  actions:
+  - respond:
+      status: 200
+      headers:
+        Content-Type: application/json
+      body: '{}'
+- match: ^https:\/\/webapi\.qmai\.cn\/web\/cmk-center\/marketing\/canvas\/advert-reach
+  actions:
+  - respond:
+      status: 404
+# 挪瓦咖啡 webapi.qmai.cn
+- match: ^https:\/\/images\.qmai\.cn\/s214925\/2023
+  actions:
+  - respond:
+      status: 200
+      headers:
+        Content-Type: application/json
+      body: '{}'
+# 交通银行小程序开屏广告 @张军
+- match: ^https:\/\/creditcardapp\.bankcomm\.com\/cnsvPmpaMdbcardWeb\/page\/getGuidePageAds
+  actions:
+  - respond:
+      status: 404
+# 招行首页横幅广告 @ArthasYZ
+- match: ^https:\/\/mbmodule-openapi\.paas\.cmbchina\.com\/graphic\/v2\/module\/graphic
+  actions:
+  - respond:
+      status: 404
+# 丰巢 - 首页服务推广
+- match: ^https:\/\/webchatapp\.fcbox\.com\/fcboxactivityweb\/api\/v2\/clientPage\/modulesAggregated\?
+  actions:
+  - respond:
+      status: 200
+      headers:
+        Content-Type: application/json
+      body: '{}'
+# 丰巢 - 首页丰巢直播
+- match: ^https:\/\/webchatapp\.fcbox\.com\/fcboxactivityweb\/api\/v2\/clientPage\/getHomeLiveInfo$
+  actions:
+  - respond:
+      status: 200
+      headers:
+        Content-Type: application/json
+      body: '{}'
+# 丰巢 - 横幅和广告配置
+- match: ^https:\/\/dsp\.fcbox\.com\/adSearch\/
+  actions:
+  - respond:
+      status: 200
+      headers:
+        Content-Type: application/json
+      body: '{}'
+# 丰巢 - 订单页面 - 邀请开通会员横幅
+- match: ^https:\/\/webchatapp\.fcbox\.com\/post\/suggestion\/query$
+  actions:
+  - respond:
+      status: 200
+      headers:
+        Content-Type: application/json
+      body: '{}'
+# 丰巢 - 订单页面 - 好友助力
+- match: ^https:\/\/webchatapp\.fcbox\.com\/fcboxactivityweb\/marketingEntrance\/v2\/infoWithItems$
+  actions:
+  - respond:
+      status: 200
+      headers:
+        Content-Type: application/json
+      body: '{}'
+# 丰巢 - 订单页面 - 悬浮窗
+- match: ^https:\/\/webchatapp\.fcbox\.com\/fcboxactivityweb\/marketingEntrance\/info$
+  actions:
+  - respond:
+      status: 200
+      headers:
+        Content-Type: application/json
+      body: '{}'
+# 中国石油去广告 @张军
+# 中石油去开屏广告发现
+- match: ^https:\/\/app\.95504\.net\/app\/json\/page_ad\/initPageAd\?ver=
+  actions:
+  - respond:
+      status: 404
+# 中油好客e站小程序弹窗广告
+- match: ^https:\/\/minipro\.95504\.net\/app\/json\/ad\/getPopAdData
+  actions:
+  - respond:
+      status: 404
+# 中油好客e站小程序底部横幅广告
+- match: ^https:\/\/minipro\.95504\.net\/app\/json\/ad\/getIndexAdData
+  actions:
+  - respond:
+      status: 404
+# 多点 @ArthasYZ
+- match: ^https:\/\/flow\.dmall\.com\/app\/home\/pops
+  actions:
+  - respond:
+      status: 404
+# 永辉 @ArthasYZ
+- match: ^https:\/\/api\.yonghuivip\.com\/api\/fp\/homepage\/pop
+  actions:
+  - respond:
+      status: 404
+- match: ^https:\/\/activity\.yonghuivip\.com\/api\/app\/fp\/homepage\/pop
+  actions:
+  - respond:
+      status: 404
+- match: ^https:\/\/activity\.yonghuivip\.com\/api\/\/web\/shensuan\/ad
+  actions:
+  - respond:
+      status: 404
+- match: ^https:\/\/sauron-report\.yonghuivip\.com\/collect
+  actions:
+  - respond:
+      status: 404
+# 必胜客 res.pizzahut.com.cn
+- match: ^https:\/\/res\.pizzahut\.com\.cn\/CRM
+  actions:
+  - respond:
+      status: 200
+      headers:
+        Content-Type: application/json
+      body: '{}'
+# 肯德基+ / 肯德基自助 orders.kfc.com.cn, dynamicad.kfc.com.cn, res.kfc.com.cn
+# 上游把这几条注释成 reject-dict，这里是本人专用的启用版：一律返回 200 空 JSON，不会像断连那样让 App 报错或走兜底
+# coupon 与 activity 两条上游规则合并为 (coupon|activity)
+- match: ^https:\/\/orders\.kfc\.com\.cn\/preorder-portal\/api\/v2\/(coupon|activity)
+  actions:
+  - respond:
+      status: 200
+      headers:
+        Content-Type: application/json
+      body: '{}'
+- match: ^https:\/\/dynamicad\.kfc\.com\.cn\/api
+  actions:
+  - respond:
+      status: 200
+      headers:
+        Content-Type: application/json
+      body: '{}'
+- match: ^https:\/\/res\.kfc\.com\.cn\/CRM\/kfcad\/custom_v2\/wxapp
+  actions:
+  - respond:
+      status: 200
+      headers:
+        Content-Type: application/json
+      body: '{}'
+# 麦当劳 api.mcd.cn
+- match: ^https:\/\/api\.mcd\.cn\/bff\/portal\/home\/hotActivity
+  actions:
+  - respond:
+      status: 200
+      headers:
+        Content-Type: application/json
+      body: '{}'
+# 星巴克 3pp.starbucks.com.cn
+- match: ^https:\/\/3pp\.starbucks\.com\.cn\/wxmem\/popup
+  actions:
+  - respond:
+      status: 200
+      headers:
+        Content-Type: application/json
+      body: '{}'
+- match: ^https:\/\/3pp\.starbucks\.com\.cn\/wxmem\/index\/banner
+  actions:
+  - respond:
+      status: 200
+      headers:
+        Content-Type: application/json
+      body: '{}'
+- match: ^https:\/\/3pp\.starbucks\.com\.cn\/wxmem\/index\/global
+  actions:
+  - respond:
+      status: 200
+      headers:
+        Content-Type: application/json
+      body: '{}'
+# 石家庄公交乘车码 wechat-api.i-xiaoma.com.cn
+- match: ^https:\/\/wechat-api\.i-xiaoma\.com\.cn\/app\/v1\/bus\/wechat\/content
+  actions:
+  - respond:
+      status: 200
+      headers:
+        Content-Type: application/json
+      body: '{}'
+# 神州租车 apiproxy.zuche.com
+- match: ^https:\/\/apiproxy\.zuche\.com\/resource\/carrctapi\/home\/marketing
+  actions:
+  - respond:
+      status: 200
+      headers:
+        Content-Type: application/json
+      body: '{}'
+- match: ^https:\/\/apiproxy\.zuche\.com\/resource\/carrctapi\/home\/page\/advertising
+  actions:
+  - respond:
+      status: 200
+      headers:
+        Content-Type: application/json
+      body: '{}'
+# 闪送 miniprogram.ishansong.com, ads.ishansong.com
+- match: ^https:\/\/miniprogram\.ishansong\.com\/cms\/faq\/query
+  actions:
+  - respond:
+      status: 200
+      headers:
+        Content-Type: application/json
+      body: '{}'
+- match: ^https:\/\/ads\.ishansong\.com\/advert
+  actions:
+  - respond:
+      status: 200
+      headers:
+        Content-Type: application/json
+      body: '{}'
+# 霸王茶姬 @ArthasYZ
+# EMS @ArthasYZ
+- match: ^https:\/\/ump\.ems\.com\.cn\/mailAd$
+  actions:
+  - respond:
+      status: 404
+# 曹操出行 minicap.caocaokeji.cn
+- match: ^https:\/\/minicap\.caocaokeji\.cn\/advert-bss\/pullAdvert
+  actions:
+  - respond:
+      status: 200
+      headers:
+        Content-Type: application/json
+      body: '{}'
+# 羊城通 r2.gzyct.com
+- match: ^https:\/\/r2\.gzyct\.com\/qrcode\/advert
+  actions:
+  - respond:
+      status: 200
+      headers:
+        Content-Type: application/json
+      body: '{}'
+# 极兔快递 applets.jtexpress.com.cn
+- match: ^https:\/\/applets\.jtexpress\.com\.cn
+  actions:
+  - respond:
+      status: 200
+      headers:
+        Content-Type: application/json
+      body: '{}'
+# 哈啰 api.hellobike.com
+- match: ^https:\/\/api\.hellobike\.com\/api\?adx
+  actions:
+  - respond:
+      status: 200
+      headers:
+        Content-Type: application/json
+      body: '{}'
+# 微快递 api.kuaidihelp.com
+- match: ^https:\/\/api\.kuaidihelp\.com\/g_order_core\/v2\/mina\/User\/getBannerList
+  actions:
+  - respond:
+      status: 200
+      headers:
+        Content-Type: application/json
+      body: '{}'
+# 美柚 wxproj.seeyouyima.com
+- match: ^https:\/\/wxproj\.seeyouyima\.com\/data\/today_tips
+  actions:
+  - respond:
+      status: 200
+      headers:
+        Content-Type: application/json
+      body: '{}'
+# 快狗打车搬家 suyun-user.daojia.com
+- match: ^https:\/\/suyun-guest\.daojia\.com\/api\/kuaigou\/banjia\/review
+  actions:
+  - respond:
+      status: 200
+      headers:
+        Content-Type: application/json
+      body: '{}'
+# 货拉拉 qapi.huolala.cn, appuser-static.huolala.cn
+- match: ^https:\/\/qapi\.huolala\.cn\/ads
+  actions:
+  - respond:
+      status: 200
+      headers:
+        Content-Type: application/json
+      body: '{}'
+- match: ^https:\/\/qapi\.huolala\.cn\/home_new_user
+  actions:
+  - respond:
+      status: 200
+      headers:
+        Content-Type: application/json
+      body: '{}'
+- match: ^https:\/\/qapi\.huolala\.cn\/get_service_list
+  actions:
+  - respond:
+      status: 200
+      headers:
+        Content-Type: application/json
+      body: '{}'
+- match: ^https:\/\/appuser-static\.huolala\.cn\/imgs
+  actions:
+  - respond:
+      status: 200
+      headers:
+        Content-Type: application/json
+      body: '{}'
+# 广州地铁乘车码 apis.alenable.com
+- match: ^https:\/\/apis\.alenable\.com\/mall\/v1\/api\/mall\/skin\/user\/get
+  actions:
+  - respond:
+      status: 200
+      headers:
+        Content-Type: application/json
+      body: '{}'
+- match: ^https:\/\/apis\.alenable\.com\/ycx\/v1\/api\/adPut
+  actions:
+  - respond:
+      status: 200
+      headers:
+        Content-Type: application/json
+      body: '{}'
+# 上海地铁Metro大都会乘车码 dock.tenchii.com
+- match: ^https:\/\/dock\.tenchii\.com\/DockCard\/api\/mini\/card\/list
+  actions:
+  - respond:
+      status: 200
+      headers:
+        Content-Type: application/json
+      body: '{}'
+# 申通快递 customer-app.sto.cn, sto-customer-app.oss-cn-shanghai.aliyuncs.co
+- match: ^https:\/\/customer-app\.sto\.cn\/api\/app\/banner\/banner
+  actions:
+  - respond:
+      status: 200
+      headers:
+        Content-Type: application/json
+      body: '{}'
+- match: ^https:\/\/sto-customer-app\.oss-cn-shanghai\.aliyuncs\.com\/images
+  actions:
+  - respond:
+      status: 200
+      headers:
+        Content-Type: application/json
+      body: '{}'
+# 达达快送 supplier-api.imdada.cn
+- match: ^https:\/\/supplier-api\.imdada\.cn\/fe\/public\/ad\/spot\?forwardServiceName=growth-activity
+  actions:
+  - respond:
+      status: 200
+      headers:
+        Content-Type: application/json
+      body: '{}'
+# 中通快递 @ArthasYZ
+- match: ^https:\/\/hdgateway\.zto\.com\/getApolloConfig
+  actions:
+  - respond:
+      status: 404
+- match: ^https:\/\/hdgateway\.zto\.com\/track
+  actions:
+  - respond:
+      status: 404
+- match: ^https:\/\/hdgateway\.zto\.com\/getAdInfo
+  actions:
+  - respond:
+      status: 404
+- match: ^https:\/\/hdgateway\.zto\.com\/listJumperShow
+  actions:
+  - respond:
+      status: 404
+- match: ^https:\/\/fscdn\.zto\.com\/fs1
+  actions:
+  - respond:
+      status: 404
+# 来电 mobile-api.imlaidian.com
+- match: ^https:\/\/mobile-api\.imlaidian\.com\/api\/args
+  actions:
+  - respond:
+      status: 200
+      headers:
+        Content-Type: application/json
+      body: '{}'
+# 搜电充电 wxs-weixin.sd.zhumanggroup.com
+- match: ^https:\/\/wxs-weixin\.sd\.zhumanggroup\.com\/api\/v2\/ad
+  actions:
+  - respond:
+      status: 200
+      headers:
+        Content-Type: application/json
+      body: '{}'
+# 街电 s.jiediankeji.com
+- match: ^https:\/\/s\.jiediankeji\.com\/adv
+  actions:
+  - respond:
+      status: 200
+      headers:
+        Content-Type: application/json
+      body: '{}'
+# 小电充电 smarket.dian.so,file.dian.so
+- match: ^https:\/\/smarket\.dian\.so
+  actions:
+  - respond:
+      status: 200
+      headers:
+        Content-Type: application/json
+      body: '{}'
+- match: ^https:\/\/file\.dian\.so\/c\/leto
+  actions:
+  - respond:
+      status: 200
+      headers:
+        Content-Type: application/json
+      body: '{}'
+# 怪兽充电 aag.enmonster.com
+- match: ^https:\/\/aag\.enmonster\.com\/apa\/index\/advert\/skin
+  actions:
+  - respond:
+      status: 404
+# 小兔充充 ad.xiaotucc.com, mapi.xiaotucc.com
+- match: ^https:\/\/ad\.xiaotucc\.com\/advert
+  actions:
+  - respond:
+      status: 404
+# U净 api-marketing.zhinengxiyifang.cn
+- match: ^https:\/\/api-marketing\.zhinengxiyifang\.cn\/api\/v2\/cloudcode\/wechat\/bid
+  actions:
+  - respond:
+      status: 404
+# 松果出行 @Keywos api.songguo7.com
+- match: ^https:\/\/api\.songguo7\.com\/(\w{3})?mp\/v2\/misc\/(toast|user_operate_info|unlock_without_order|unlock_operate_info)
+  actions:
+  - respond:
+      status: 200
+      headers:
+        Content-Type: application/json
+      body: '{}'
+# 花小猪打车 api.hongyibo.com.cn, res.hongyibo.com.cn
+# ^https:\/\/api\.hongyibo\.com\.cn reject-dict
+# ^https:\/\/res\.hongyibo\.com\.cn\/os\/gs\/resapi\/activity reject-dict
+# 乘车码 @jinlvei ccmsupport-sz.tenpay.com
+- match: ^https:\/\/ccmsupport-sz\.tenpay\.com\/cgi-bin\/common\/ccm_page_element.cgi
+  actions:
+  - respond:
+      status: 404
+# 奈雪 tm-api.pin-dao.cn
+- match: ^https:\/\/tm-api\.pin-dao\.cn\/home\/api\/index\/activeConfig\/v2
+  actions:
+  - respond:
+      status: 200
+      headers:
+        Content-Type: application/json
+      body: '{}'
+- match: ^https:\/\/tm-api\.pin-dao\.cn\/home\/api\/resource\/config\/homeBannerNodes
+  actions:
+  - respond:
+      status: 200
+      headers:
+        Content-Type: application/json
+      body: '{}'
+# 华住会 api-fouth-mem.huazhu.com
+- match: ^https:\/\/api-fouth-mem\.huazhu\.com\/api\/rights\/bannerList
+  actions:
+  - respond:
+      status: 200
+      headers:
+        Content-Type: application/json
+      body: '{}'
+# 锦江酒店 wxapp.bestwehotel.com
+- match: ^https:\/\/wxapp\.bestwehotel\.com\/gw3\/app-mini\/trip-hotel-banner\/activity\/getActivityInfo
+  actions:
+  - respond:
+      status: 200
+      headers:
+        Content-Type: application/json
+      body: '{}'
+# 首旅如家 app.homeinns.com, wx.bthhotels.com
+- match: ^https:\/\/wx\.bthhotels\.com\/miniapp\/weixin\/v1\/home\/index_banner
+  actions:
+  - respond:
+      status: 200
+      headers:
+        Content-Type: application/json
+      body: '{}'
+- match: ^https:\/\/app\.homeinns\.com\/api\/v6\/indexs
+  actions:
+  - respond:
+      status: 200
+      headers:
+        Content-Type: application/json
+      body: '{}'
+- match: ^https:\/\/app\.homeinns\.com\/api\/v5\/local
+  actions:
+  - respond:
+      status: 200
+      headers:
+        Content-Type: application/json
+      body: '{}'
+- match: ^https:\/\/app\.homeinns\.com\/api\/v5\/index
+  actions:
+  - respond:
+      status: 200
+      headers:
+        Content-Type: application/json
+      body: '{}'
+# 蜜雪冰城 mxsa.mxbc.net
+- match: ^https:\/\/mxsa\.mxbc\.net\/api\/v1\/adinfo\/adplace\/query
+  actions:
+  - respond:
+      status: 200
+      headers:
+        Content-Type: application/json
+      body: '{}'
+# 滴滴青桔 htwkop.xiaojukeji.com
+- match: ^https:\/\/htwkop\.xiaojukeji\.com\/gateway\?api=cms\.htw\.delivery
+  actions:
+  - respond:
+      status: 200
+      headers:
+        Content-Type: application/json
+      body: '{}'
+- match: ^https:\/\/htwkop\.xiaojukeji\.com\/gateway\?api=hm\.fa\.combineHomepageInfo
+  actions:
+  - respond:
+      status: 200
+      headers:
+        Content-Type: application/json
+      body: '{}'
+- match: ^https:\/\/htwkop\.xiaojukeji\.com\/gateway\?api=hm\.fa\.mallRecommend
+  actions:
+  - respond:
+      status: 200
+      headers:
+        Content-Type: application/json
+      body: '{}'
+# 罗森点点 lawsonapi.yorentown.com, plt.yorentown.com
+- match: ^https:\/\/lawsonapi\.yorentown\.com\/area\/sh-lawson\/app\/v1\/mina\/systemSetting
+  actions:
+  - respond:
+      status: 200
+      headers:
+        Content-Type: application/json
+      body: '{}'
+- match: ^https:\/\/plt\.yorentown\.com\/pltapp\/v1\/banner
+  actions:
+  - respond:
+      status: 200
+      headers:
+        Content-Type: application/json
+      body: '{}'
+# 老乡鸡 member.lxjchina.com.cn
+- match: ^https:\/\/member\.lxjchina\.com\.cn\/mini-server\/home\/page\/banner
+  actions:
+  - respond:
+      status: 200
+      headers:
+        Content-Type: application/json
+      body: '{}'
+# 茶百道 cbd-gateway-service-applets.hualala.com
+- match: ^https:\/\/cbd-gateway-service-applets\.hualala\.com\/arch\/api\/banner\/QueryBannerImgList
+  actions:
+  - respond:
+      status: 200
+      headers:
+        Content-Type: application/json
+      body: '{}'
+# 一点点 cappapi.alittle-tea.com, alittle-tea.oss-cn-shanghai.aliyuncs.com
+- match: ^https:\/\/alittle-tea\.oss-cn-shanghai\.aliyuncs\.com\/images\/platform\/alittle
+  actions:
+  - respond:
+      status: 200
+      headers:
+        Content-Type: application/json
+      body: '{}'
+# Manner triangle.wearemanner.com
+# ^https:\/\/triangle\.wearemanner\.com\/mp-api\/v1\/ads reject-dict
+# M Stand api.prod.dj.mstand.cn, api.prod.dj.mstand.cn
+- match: ^https:\/\/api\.prod\.dj\.mstand\.cn\/scrm\/app\/mdm\/index\/listAdv\?types
+  actions:
+  - respond:
+      status: 200
+      headers:
+        Content-Type: application/json
+      body: '{}'
+# 首汽约车 gw-passenger-wap.01zhuanche.com
+- match: ^https:\/\/gw-passenger-wap\.01zhuanche\.com\/gw-passenger-wap\/zhuanche-passenger-token\/commonSkipToken\/common\/getAdList
+  actions:
+  - respond:
+      status: 200
+      headers:
+        Content-Type: application/json
+      body: '{}'
+# 德邦快递 www.deppon.com
+- match: ^https:\/\/www\.deppon\.com\/gwapi\/memberService\/eco\/member\/grade\/commonInterface
+  actions:
+  - respond:
+      status: 200
+      headers:
+        Content-Type: application/json
+      body: '{}'
+# 享道出行 passengerapi.saicmobility.com
+- match: ^https:\/\/passengerapi\.saicmobility\.com\/(ad\/requestAd|pay\/v1\/queryOpenedCouponPackages)
+  actions:
+  - respond:
+      status: 200
+      headers:
+        Content-Type: application/json
+      body: '{}'
+# T3出行 passenger.t3go.cn
+- match: ^https:\/\/passenger\.t3go\.cn\/passenger-activity-api\/notoken\/api\/v1\/resource\/getSource
+  actions:
+  - respond:
+      status: 200
+      headers:
+        Content-Type: application/json
+      body: '{}'
+# 携程旅行 m.ctrip.com
+- match: ^https:\/\/m\.ctrip\.com\/restapi\/soa2\/13916\/tripAds
+  actions:
+  - respond:
+      status: 200
+      headers:
+        Content-Type: application/json
+      body: '{}'
+- match: ^https:\/\/m\.ctrip\.com\/restapi\/soa2\/12673\/queryWeChatHotEvent
+  actions:
+  - respond:
+      status: 200
+      headers:
+        Content-Type: application/json
+      body: '{}'
+# 猫眼电影
+# 弹窗广告+横幅广告 # 主机名ad.maoyan.com
+- match: ^https:\/\/ad\.maoyan\.com\/api\/position\/detail
+  actions:
+  - respond:
+      status: 200
+      headers:
+        Content-Type: application/json
+      body: '{}'
+# 电竞赛事+热门赛事 # 主机名wx.maoyan.com
+- match: ^https:\/\/wx\.maoyan\.com\/maoyansh\/api\/mobile\/(hotMatchList|eSportsIps)
+  actions:
+  - respond:
+      status: 200
+      headers:
+        Content-Type: application/json
+      body: '{}'
+# 猫眼放映厅 # 主机名vod-movie.maoyan.com
+- match: ^https:\/\/vod-movie\.maoyan\.com\/vod\/video\/onlineMovies\.json
+  actions:
+  - respond:
+      status: 200
+      headers:
+        Content-Type: application/json
+      body: '{}'
+# 精彩演出
+- match: ^https:\/\/wx\.maoyan\.com\/maoyansh\/myshow\/ajax\/movie\/wonderShow
+  actions:
+  - respond:
+      status: 200
+      headers:
+        Content-Type: application/json
+      body: '{}'
+# 七日精选
+- match: ^https:\/\/wx\.maoyan\.com\/maoyansh\/myshow\/ajax\/performances\/calendar\/0
+  actions:
+  - respond:
+      status: 200
+      headers:
+        Content-Type: application/json
+      body: '{}'
+# 今日必抢
+- match: ^https:\/\/wx\.maoyan\.com\/maoyansh\/myshow\/ajax\/performances\/rob\/main
+  actions:
+  - respond:
+      status: 200
+      headers:
+        Content-Type: application/json
+      body: '{}'
+# 大咖新动态
+- match: ^https:\/\/wx\.maoyan\.com\/maoyansh\/myshow\/ajax\/celebrityBasicList\/query
+  actions:
+  - respond:
+      status: 200
+      headers:
+        Content-Type: application/json
+      body: '{}'
+# 为你推荐
+- match: ^https:\/\/wx\.maoyan\.com\/maoyansh\/myshow\/ajax\/recommend\/performances
+  actions:
+  - respond:
+      status: 200
+      headers:
+        Content-Type: application/json
+      body: '{}'
+# 首页底部推荐 # 主机名api.maoyan.com
+- match: ^https:\/\/api\.maoyan\.com\/sns\/common\/feed\/channel\/v2\/list\.json
+  actions:
+  - respond:
+      status: 200
+      headers:
+        Content-Type: application/json
+      body: '{}'
+# 演出页面全部拦截
+- match: ^https:\/\/wx\.maoyan\.com\/maoyansh\/myshow\/ajax\/ad\/detail
+  actions:
+  - respond:
+      status: 200
+      headers:
+        Content-Type: application/json
+      body: '{}'
+# 途虎养车小程序 @张军
+- match: ^https:\/\/mkt-gateway\.tuhu\.cn\/mkt-scene-marketing-service\/api\/scene\/queryScheme
+  actions:
+  - respond:
+      status: 200
+      headers:
+        Content-Type: application/json
+      body: '{}'
+# 横店电影小程序 @张军
+- match: ^https:\/\/api\.hengdianfilm\.com\/\/cinema\/queryAvailableBannerInfo\/2\?cid=
+  actions:
+  - respond:
+      status: 200
+      headers:
+        Content-Type: application/json
+      body: '{}'
+- match: ^https:\/\/api\.hengdianfilm\.com\/\/cinema\/queryAvailableBannerInfo\/4\?cid=
+  actions:
+  - respond:
+      status: 200
+      headers:
+        Content-Type: application/json
+      body: '{}'
+# 乐堡潮玩馆小程序
+- match: ^https:\/\/tbgapplet\.carlsberg\.asia\/tuborg\/banner\/(loading|index)
+  actions:
+  - respond:
+      status: 200
+      headers:
+        Content-Type: application/json
+      body: '{}'
+# 收钱吧小程序 @可莉🅥
+- match: ^https:\/\/api\.pinduoduo\.com\/api\/ktt_gateway\/activity\/feeds\/personal_home_page\/
+  actions:
+  - respond:
+      status: 404
+# 顺丰速运+ @可莉🅥
+- match: ^https:\/\/ucmp\.sf-express\.com\/proxy\/operation-platform\/info-flow-adver\/query
+  actions:
+  - respond:
+      status: 200
+      headers:
+        Content-Type: application/json
+      body: '{}'
+- match: ^https:\/\/ucmp\.sf-express\.com\/proxy\/esgcempcore\/memberGoods\/pointMallService\/goodsList
+  actions:
+  - respond:
+      status: 200
+      headers:
+        Content-Type: application/json
+      body: '{}'
+# 顺丰速运+ 补充：积分星球广告位、直播信息
+- match: ^https:\/\/mcs-mimp-web\.sf-express\.com\/mcs-mimp\/integralPlanet\/getCxAdvertiseList
+  actions:
+  - respond:
+      status: 200
+      headers:
+        Content-Type: application/json
+      body: '{}'
+- match: ^https:\/\/ucmp-static\.sf-express\.com\/proxy\/wxbase\/wxTicket\/wxLiveStreamInfo\?pageNo
+  actions:
+  - respond:
+      status: 200
+      headers:
+        Content-Type: application/json
+      body: '{}'
+# 滴滴代驾 daijia.kuaidadi.com, as.xiaojukeji.com
+- match: ^https:\/\/as\.xiaojukeji\.com\/ep\/as\/conf\?ns=daijia-front&name=
+  actions:
+  - respond:
+      status: 200
+      headers:
+        Content-Type: application/json
+      body: '{}'
+- match: ^https:\/\/daijia\.kuaidadi\.com\/gateway\?api=prado\.cms\.delivery\.batch&apiVe
+  actions:
+  - respond:
+      status: 200
+      headers:
+        Content-Type: application/json
+      body: '{}'
+# 汇付天下 mcsp.cloudpnr.com
+- match: ^https:\/\/mcsp\.cloudpnr\.com\/api\/miniapp\/popular\/T_MINIAPP$
+  actions:
+  - response_body:
+      jq: delpaths([["data"]])
+- match: ^https:\/\/saas-ad\.cloudpnr\.com\/huifuad-base-api\/api\/tactics\/ad$
+  actions:
+  - response_body:
+      jq: delpaths([["data", 0], ["data", 1], ["data", 2]])
+compat_arguments: {}
+scriptings:
+# 企迈点单系统 webapi.qmai.cn, images.qmai.cn
+- http_response:
+    name: 企迈点单系统去广告
+    script_url: https://egern.pages.dev/scripts/Repcz/Tool/Loon/Script/kff/kff.js
+    match: ^https:\/\/webapi\.qmai\.cn\/web\/catering\/design\/homePage-Config
+    body_required: true
+# EMS中国邮政物流速递 @TEAXS ump.ems.com.cn
+- http_response:
+    name: EMS中国邮政物流速递去广告
+    script_url: https://egern.pages.dev/scripts/Repcz/Tool/Loon/Script/ems/ems.js
+    match: ^https:\/\/ump\.ems\.com\.cn\/new-generation-extend\/redis\/pageInfoByChannel
+    body_required: true
+# 小兔充充 @TEAXS mapi.xiaotucc.com
+- http_response:
+    name: 小兔充充去广告
+    script_url: https://egern.pages.dev/scripts/Repcz/Tool/Loon/Script/xiaotucc/xiaotucc.js
+    match: ^https:\/\/mapi\.xiaotucc\.com\/(mall\/main|main_page\/index\/getActivity)
+    body_required: true
+# 茶颜悦色 miniapp.sexytea2013.com
+- http_response:
+    name: 茶颜悦色去广告
+    script_url: https://egern.pages.dev/scripts/Repcz/Tool/Loon/Script/chayanyuese/chayanyuese_remove_ads.js
+    match: ^https:\/\/miniapp\.sexytea2013\.com\/cms\/slot\/queryByCodes\?codes=INDEX_TOP_BANNER
+    body_required: true
+# 滴滴出行 common.diditaxi.com.cn（首页金刚区、优惠商城、横幅等去广告）
+- http_response:
+    name: 滴滴出行去广告
+    script_url: https://raw.githubusercontent.com/fmz200/wool_scripts/main/Scripts/didi/didiAds.js
+    match: ^https?:\/\/common\.diditaxi\.com\.cn\/common\/v5
+    body_required: true
+mitm:
+  hostnames:
+    includes:
+    - 3pp.starbucks.com.cn
+    - aag.enmonster.com
+    - activity.yonghuivip.com
+    - ad.maoyan.com
+    - ad.xiaotucc.com
+    - ads.ishansong.com
+    - alittle-tea.oss-cn-shanghai.aliyuncs.com
+    - api-fouth-mem.huazhu.com
+    - api-marketing.zhinengxiyifang.cn
+    - api.hellobike.com
+    - api.hengdianfilm.com
+    - api.hongyibo.com.cn
+    - api.kuaidihelp.com
+    - api.maoyan.com
+    - api.mcd.cn
+    - api.pinduoduo.com
+    - api.prod.dj.mstand.cn
+    - api.songguo7.com
+    - api.yonghuivip.com
+    - apiproxy.zuche.com
+    - apis.alenable.com
+    - app.95504.net
+    - app.homeinns.com
+    - applets.jtexpress.com.cn
+    - appuser-static.huolala.cn
+    - as.xiaojukeji.com
+    - capis*.didapinche.com
+    - cappapi.alittle-tea.com
+    - cbd-gateway-service-applets.hualala.com
+    - ccmsupport-sz.tenpay.com
+    - coco-com.e.verystar.net
+    - common.diditaxi.com.cn
+    - creditcardapp.bankcomm.com
+    - customer-app.sto.cn
+    - daijia.kuaidadi.com
+    - dock.tenchii.com
+    - dsp.fcbox.com
+    - dynamicad.kfc.com.cn
+    - file.dian.so
+    - flow.dmall.com
+    - fscdn.zto.com
+    - gw-passenger-wap.01zhuanche.com
+    - hdgateway.zto.com
+    - htwkop.xiaojukeji.com
+    - images.qmai.cn
+    - lawsonapi.yorentown.com
+    - m.ctrip.com
+    - mapi.xiaotucc.com
+    - mbmodule-openapi.paas.cmbchina.com
+    - member.lxjchina.com.cn
+    - miniapp.sexytea2013.com
+    - minicap.caocaokeji.cn
+    - minifm.maxxipoint.com
+    - minipro.95504.net
+    - miniprogram.ishansong.com
+    - mkt-gateway.tuhu.cn
+    - mobile-api.imlaidian.com
+    - mxsa.mxbc.net
+    - newton.gumingnc.com
+    - orders.kfc.com.cn
+    - passenger.t3go.cn
+    - passengerapi.saicmobility.com
+    - plt.yorentown.com
+    - qapi.huolala.cn
+    - r2.gzyct.com
+    - res.hongyibo.com.cn
+    - res.kfc.com.cn
+    - res.pizzahut.com.cn
+    - s.jiediankeji.com
+    - saas-ad.cloudpnr.com
+    - sauron-report.yonghuivip.com
+    - smarket.dian.so
+    - sto-customer-app.oss-cn-shanghai.aliyuncs.com
+    - supplier-api.imdada.cn
+    - suyun-guest.daojia.com
+    - tbgapplet.carlsberg.asia
+    - tm-api.pin-dao.cn
+    - ucmp.sf-express.com
+    - mcs-mimp-web.sf-express.com
+    - ucmp-static.sf-express.com
+    - ump.ems.com.cn
+    - vod-movie.maoyan.com
+    - webapi.qmai.cn
+    - webchatapp.fcbox.com
+    - wechat-api.i-xiaoma.com.cn
+    - www.deppon.com
+    - wx.bthhotels.com
+    - wx.maoyan.com
+    - wxapp.bestwehotel.com
+    - wxproj.seeyouyima.com
+    - wxs-weixin.sd.zhumanggroup.com
+    - mcsp.cloudpnr.com
+    excludes: []
+body_rewrites:
+- response_jq:
+    match: ^https:\/\/minifm\.maxxipoint\.com\/banner\/list
+    filter: . as $orig | try (if (getpath(["data"]) | type) == "object" then delpaths([["data","topBanner"]]) elif
+      (getpath(["data"]) | type) == "null" then error("declarative-abort") else . end) catch $orig
+- response_jq:
+    match: ^https:\/\/lawsonapi\.yorentown\.com\/area\/sh-lawson\/app\/v1\/home
+    filter: . as $orig | try (if (getpath(["data"]) | type) == "object" then delpaths([["data","homeButtonList"]])
+      elif (getpath(["data"]) | type) == "null" then error("declarative-abort") else . end | if (getpath(["data"])
+      | type) == "object" then delpaths([["data","dysmorphismPictureList"]]) elif (getpath(["data"]) | type) ==
+      "null" then error("declarative-abort") else . end) catch $orig
+- response_jq:
+    match: ^https:\/\/coco-com\.e\.verystar\.net\/v1\/home\/info
+    filter: . as $orig | try (if (getpath(["data"]) | type) == "object" then delpaths([["data","top_background_url"]])
+      elif (getpath(["data"]) | type) == "null" then error("declarative-abort") else . end | if (getpath(["data"])
+      | type) == "object" then delpaths([["data","bottom_banner_list"]]) elif (getpath(["data"]) | type) == "null"
+      then error("declarative-abort") else . end) catch $orig
+- response_jq:
+    match: ^https:\/\/htwkop\.xiaojukeji\.com\/gateway\?api=hm\.fa\.homeConfig
+    filter: . as $orig | try (if (getpath(["data"]) | type) == "object" then delpaths([["data","bannerInfoConfig"]])
+      elif (getpath(["data"]) | type) == "null" then error("declarative-abort") else . end) catch $orig
+- response_jq:
+    match: ^https:\/\/cappapi\.alittle-tea\.com\/open\?method=catering\.set\.ad
+    filter: . as $orig | try (if type == "object" then delpaths([["data"]]) elif type == "null" then error("declarative-abort")
+      else . end) catch $orig
+- response_jq:
+    match: ^https:\/\/api\.prod\.dj\.mstand\.cn\/scrm\/mini\/app\/index\/info
+    filter: . as $orig | try (if (getpath(["data","homeNewsAdv"]) | type) == "object" then delpaths([["data","homeNewsAdv","jumpValue"]])
+      elif (getpath(["data","homeNewsAdv"]) | type) == "null" then error("declarative-abort") else . end | if (getpath(["data"])
+      | type) == "object" then delpaths([["data","homeDineInAdv"]]) elif (getpath(["data"]) | type) == "null" then
+      error("declarative-abort") else . end | if (getpath(["data"]) | type) == "object" then delpaths([["data","homePickupAdv"]])
+      elif (getpath(["data"]) | type) == "null" then error("declarative-abort") else . end | if (getpath(["data"])
+      | type) == "object" then delpaths([["data","nearbyShopInfo"]]) elif (getpath(["data"]) | type) == "null" then
+      error("declarative-abort") else . end | if (getpath(["data"]) | type) == "object" then delpaths([["data","homeEventThemesAdv"]])
+      elif (getpath(["data"]) | type) == "null" then error("declarative-abort") else . end | if (getpath(["data"])
+      | type) == "object" then delpaths([["data","eventThemes"]]) elif (getpath(["data"]) | type) == "null" then
+      error("declarative-abort") else . end | if (getpath(["data"]) | type) == "object" then delpaths([["data","homeRootAdv"]])
+      elif (getpath(["data"]) | type) == "null" then error("declarative-abort") else . end | if (getpath(["data"])
+      | type) == "object" then delpaths([["data","homeTopAdv"]]) elif (getpath(["data"]) | type) == "null" then
+      error("declarative-abort") else . end | if (getpath(["data"]) | type) == "object" then delpaths([["data","homeDialogAdv"]])
+      elif (getpath(["data"]) | type) == "null" then error("declarative-abort") else . end | if (getpath(["data"])
+      | type) == "object" then delpaths([["data","homeBannerAdv"]]) elif (getpath(["data"]) | type) == "null" then
+      error("declarative-abort") else . end | if (getpath(["data"]) | type) == "object" then delpaths([["data","homeCouponAdv"]])
+      elif (getpath(["data"]) | type) == "null" then error("declarative-abort") else . end | if (getpath(["data"])
+      | type) == "object" then delpaths([["data","homeCompanyAdv"]]) elif (getpath(["data"]) | type) == "null" then
+      error("declarative-abort") else . end | if (getpath(["data"]) | type) == "object" then delpaths([["data","homeDeliveryAdv"]])
+      elif (getpath(["data"]) | type) == "null" then error("declarative-abort") else . end) catch $orig
+- response_jq:
+    match: ^https:\/\/passenger\.t3go\.cn\/(solution\-|common\-)?(passenger\-)?(activity\-|app\-)?api\/notoken\/(trip\/)?api\/(home\/|common\/)?(v[1-3]\/)?(ad\/getNegativescreen|solution\/passenger\/open\/getHomeMenu|leftmenu|getHomeInfoGlobal)
+    filter: . as $orig | try (if type == "object" then delpaths([["data"]]) elif type == "null" then error("declarative-abort")
+      else . end) catch $orig
+- response_jq:
+    match: ^https:\/\/newton\.gumingnc\.com\/newton-buyer\/newton\/buyer\/(ump|touch|external\/front)
+    filter: . as $orig | try (if type == "object" then setpath(["data"]; []) elif type == "null" then error("declarative-abort")
+      else . end) catch $orig
