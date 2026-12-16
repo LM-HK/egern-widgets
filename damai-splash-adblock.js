@@ -1,16 +1,30 @@
-// 大麦去开屏
-// 作用：把大麦开屏接口 https://acs.m.taobao.com/gw/mtop.damai.wireless.home.welcome/1.3/
-// 直接返回 200 + 空 adList 的合法响应，让大麦把本地缓存的开屏刷空，不再播开屏。
-// 为什么不用 REJECT：直接断连会让大麦拿不到合法响应，无法覆盖本地已缓存的 adList，
-// 隔一段时间又会把缓存的开屏重新播出来。返回一次合法成功响应，App 不再走本地兜底。
+// 大麦去开屏（http_response 改写响应体）
+// 作用：拦截大麦开屏接口 https://acs.m.taobao.com/gw/mtop.damai.wireless.home.welcome/1.3/
+// 的真实响应，把 data.adList 清空为 []，其余字段原样返回。
+// 为什么用 http_response 而不是 http_request 伪造响应：该接口走淘宝 MTOP 协议，
+// 响应带 x-retcode / x-aserver-sret / s_tid 等校验头；直接伪造响应缺少这些头，
+// 可能被 MTOP 客户端忽略，导致本地缓存的开屏 adList 没有被刷掉。
+// http_response 保留服务器原始响应头与状态码，只改 JSON body。
 // 只针对开屏接口，不动大麦其他界面和功能。
 export default async function (ctx) {
-  return ctx.respond({
-    status: 200,
-    headers: {
-      "Content-Type": "application/json",
-      "Cache-Control": "no-store",
-    },
-    body: '{"api":"mtop.damai.wireless.home.welcome","data":{"adList":[]},"ret":["SUCCESS::调用成功"],"v":"1.3"}',
-  });
+  let raw;
+  try {
+    raw = await ctx.response.text();
+  } catch (e) {
+    return {};
+  }
+
+  let obj;
+  try {
+    obj = JSON.parse(raw);
+  } catch (e) {
+    return {};
+  }
+
+  if (!obj || !obj.data || !Array.isArray(obj.data.adList)) {
+    return {};
+  }
+
+  obj.data.adList = [];
+  return { body: JSON.stringify(obj) };
 }
