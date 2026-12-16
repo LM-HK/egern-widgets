@@ -7,7 +7,7 @@ scriptings:
   # 走 http_response 改写真实响应体，保留 MTOP 校验响应头（x-retcode、s_tid 等），只清空 data.adList。
   - http_response:
       name: "大麦去开屏"
-      script_url: https://cdn.jsdelivr.net/gh/LM-HK/egern-widgets@main/damai-splash-adblock.js?v=2
+      script_url: https://cdn.jsdelivr.net/gh/LM-HK/egern-widgets@main/damai-splash-adblock.js
       timeout: 10
       body_required: true
       match: ^https?:\/\/acs\.m\.taobao\.com\/gw\/mtop\.damai\.wireless\.home\.welcome\/
