@@ -17,6 +17,7 @@ const SCHEME = {
   Nicegram: "ng",
   Lingogram: "lingo",
   Regram: "regram",
+  Reza: "reza",
 };
 
 function qval(qs, key) {

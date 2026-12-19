@@ -16,6 +16,7 @@ env_schema:
     - Nicegram
     - Lingogram
     - Regram
+    - Reza
 dns: {}
 scriptings:
 - http_request:
