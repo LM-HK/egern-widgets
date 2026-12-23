@@ -2093,7 +2093,7 @@ const BRAND_SVG = {
       ],
       {
         flex: 1,
-        height: 39,
+        height: 41,
         padding: [5, 6],
         gap: 4,
         backgroundColor: C.tileBg,
@@ -2113,7 +2113,7 @@ const BRAND_SVG = {
             compactServiceTile(items[1])
           ],
           {
-            height: 39,
+            height: 41,
             gap: 5
           }
         ),
@@ -2124,7 +2124,7 @@ const BRAND_SVG = {
             compactServiceTile(items[3])
           ],
           {
-            height: 39,
+            height: 41,
             gap: 5
           }
         ),
@@ -2135,14 +2135,14 @@ const BRAND_SVG = {
             compactServiceTile(items[5])
           ],
           {
-            height: 39,
+            height: 41,
             gap: 5
           }
         )
       ],
       {
         flex: 1,
-        height: 125,
+        height: 131,
         gap: 4
       }
     );
@@ -2166,7 +2166,7 @@ const BRAND_SVG = {
       ],
       {
         flex: 1,
-        height: 160,
+        height: 168,
         padding: [6, 7],
         gap: 4
       }
@@ -2206,15 +2206,15 @@ const BRAND_SVG = {
             footerCell("IP 检测 ›", timeLabel(now), C.purple)
           ],
           {
-            height: 25,
+            height: 28,
             gap: 4,
             alignItems: "center"
           }
         )
       ],
       {
-        height: 37,
-        padding: [6, 9],
+        height: 42,
+        padding: [7, 9],
         gap: 0
       }
     );
@@ -2231,7 +2231,7 @@ const BRAND_SVG = {
       row([
         text("规则模式", 7, "semibold", "#FFFFFF", { maxLines: 1, textAlign: "center" })
       ], { padding: [3, 8], backgroundColor: C.blue, borderRadius: 9 })
-    ], { height: 19, gap: 4, alignItems: "center", padding: [0, 2] });
+    ], { height: 22, gap: 4, alignItems: "center", padding: [0, 2] });
   }
 
   function summaryStrip() {
@@ -2246,8 +2246,8 @@ const BRAND_SVG = {
         metricBox("checkmark.shield.fill", "纯净度", purity.score + " 分", purityColor, { valueSize: 10, labelSize: 6.5 }),
         metricBox("play.rectangle.fill", "流媒体", mediaOk + "/" + media.length, C.purple, { valueSize: 10, labelSize: 6.5 }),
         metricBox("sparkles", "AI 服务", aiOk + "/" + ai.length, C.blue, { valueSize: 10, labelSize: 6.5 })
-      ], { height: 26, gap: 2 })
-    ], { height: 42, padding: [8, 9], gap: 0 });
+      ], { height: 30, gap: 2 })
+    ], { height: 46, padding: [8, 9], gap: 0 });
   }
 
   function exitCard() {
@@ -2262,18 +2262,18 @@ const BRAND_SVG = {
         ], { flex: 1, gap: 2 }),
         scoreGauge()
       ], { gap: 4, alignItems: "center" })
-    ], { flex: 1, height: 86, padding: [7, 9], gap: 3 });
+    ], { flex: 1, height: 90, padding: [9, 9], gap: 5 });
   }
 
   function locationCard() {
     const city = clean(exit.city) || clean(exit.country) || "未知地区";
     return card([
       row([
-        text(flag(localExit.countryCode) || "🇨🇳", 9, "regular", C.text),
-        text(localArea, 9, "semibold", C.text, { maxLines: 1, minScale: 0.55 }),
-        spacer(),
         text(flag(exit.countryCode) || "🌐", 9, "regular", C.text),
-        text(clean(exit.country) || city, 9, "medium", C.subtext, { maxLines: 1, minScale: 0.55 })
+        text(clean(exit.country) || city, 9, "semibold", C.text, { maxLines: 1, minScale: 0.55 }),
+        spacer(),
+        text(flag(localExit.countryCode) || "🇨🇳", 9, "regular", C.text),
+        text(localArea, 9, "medium", C.subtext, { maxLines: 1, minScale: 0.55 })
       ], { gap: 3, alignItems: "center" }),
       row([
         image("bolt.fill", proxyLatencyColor, 12, 12),
@@ -2284,7 +2284,7 @@ const BRAND_SVG = {
         spacer(),
         image("arrow.clockwise", C.muted, 10, 10)
       ], { gap: 3, alignItems: "center" })
-    ], { flex: 1, height: 86, padding: [7, 9], gap: 6 });
+    ], { flex: 1, height: 90, padding: [9, 9], gap: 8 });
   }
 
   const dashboard = col(
@@ -2298,7 +2298,7 @@ const BRAND_SVG = {
           locationCard()
         ],
         {
-          height: 86,
+          height: 90,
           gap: 6,
           alignItems: "start"
         }
@@ -2310,7 +2310,7 @@ const BRAND_SVG = {
           serviceCard("AI 服务", "sparkles", ai, C.purple)
         ],
         {
-          height: 160,
+          height: 168,
           gap: 6,
           alignItems: "start"
         }
@@ -2319,11 +2319,12 @@ const BRAND_SVG = {
       footer()
     ],
     {
-      // 高度预算（大号约380）：根内边距4 + dashboard内边距4 + 标题19 + 汇总42
-      // + 出口/位置86 + 流媒体/AI160 + 底部37 + 块间距5*4=20，合计 372
+      // 高度预算：根内边距4 + dashboard内边距4 + 标题22 + 汇总46
+      // + 出口/位置90 + 流媒体/AI168 + 底部42 + 块间距6*4=24，合计 400（截图量得容器约403）
+      // 2026-12-23 Xiao 实机截图 372 时上下留白明显，放大填满容器
       flex: 1,
       padding: [2, 2],
-      gap: 5
+      gap: 6
     }
   );
 
