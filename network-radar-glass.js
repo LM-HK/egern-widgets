@@ -9,6 +9,7 @@
  * - POLICY：最高优先级。指定后，出口、延迟、流媒体、AI 全部统一走 POLICY
  * - LMT：流媒体检测策略组。POLICY 为空时生效
  * - AI：AI 检测策略组。POLICY 为空时生效
+ * - APPLE_AI：苹果AI 检测策略组，默认 Apple Intelligence（Xiao 2026-12-23 指定走该策略组节点）
  * - YS=1：显示 IP 的地方启用隐私打码，例如 123.123.123.123 -> 123.123.*.*
  * - YS=0 或不设置：不打码
  * - XY：手动指定协议，例如 VLESS / Trojan / HY2 / AnyTLS
@@ -39,6 +40,8 @@ export default async function (ctx) {
   const POLICY_LABEL = MAIN_POLICY || POLICY || "默认规则";
   const LMT_POLICY = clean(env.LMT);
   const AI_POLICY = clean(env.AI);
+  // 2026-12-23 Xiao 指定：苹果AI 走配置里 Apple Intelligence 策略组的节点，不再直连
+  const APPLE_AI_POLICY = clean(env.APPLE_AI) || "Apple Intelligence";
   const MASK_IP = clean(env.YS) === "1";
   const FORCE_PROTOCOL = clean(env.XY);
 
@@ -638,7 +641,10 @@ export default async function (ctx) {
 
     let result = "";
 
-    if (POLICY) {
+    if (id === "appleai") {
+      // 苹果AI 固定走 Apple Intelligence 策略组（可用 APPLE_AI 环境变量改名），不受 POLICY/AI 统一策略影响
+      result = APPLE_AI_POLICY;
+    } else if (POLICY) {
       result = POLICY;
     } else if (type === "lmt" && LMT_POLICY) {
       result = LMT_POLICY;
@@ -1312,17 +1318,17 @@ export default async function (ctx) {
         alignItems: "start",
         padding: [7, 8],
         gap: 4,
-        backgroundColor: glass ? "#00000000" : C.card,
-        ...(glass ? {} : {
-          backgroundGradient: {
-            type: "linear",
-            colors: [C.cardTop, C.cardBottom],
-            startPoint: { x: 0, y: 0 },
-            endPoint: { x: 1, y: 1 }
-          }
-        }),
+        // 2026-12-23 Xiao 要求各区块加底框：glass 下也用 palette 的 card 自适应底色
+        // （浅色浅灰蓝、深色深灰，跟随系统），不再透明无框
+        backgroundColor: C.card,
+        backgroundGradient: {
+          type: "linear",
+          colors: [C.cardTop, C.cardBottom],
+          startPoint: { x: 0, y: 0 },
+          endPoint: { x: 1, y: 1 }
+        },
         borderRadius: 14,
-        borderWidth: glass ? 0 : 1,
+        borderWidth: 1,
         borderColor: C.cardBorder,
         children: children || []
       },
@@ -2089,9 +2095,9 @@ const BRAND_SVG = {
         height: 39,
         padding: [5, 6],
         gap: 4,
-        backgroundColor: glass ? "#00000000" : C.tileBg,
+        backgroundColor: C.tileBg,
         borderRadius: 9,
-        borderWidth: glass ? 0 : 1,
+        borderWidth: 1,
         borderColor: C.tileBorder
       }
     );
@@ -2356,18 +2362,33 @@ function palette(glass) {
     dashboard: glass ? "#00000000" : adaptive("#E3EAF5", "#07101F"),
     dashboardBorder: line("#E3EAF5", "#07101F"),
 
-    card: surface("#F7FAFF", "#101A2D"),
-    cardTop: surface("#FFFFFF", "#142039"),
-    cardBottom: surface("#F0F5FF", "#0D1728"),
+    // glass 下底框用带色调的半透明底（纯白半透明在白底上看不见）：
+    // 浅色浅灰蓝、深色深灰蓝，跟随系统；classic 保持原版实色
+    card: glass
+      ? { light: 'rgba(233,240,250,0.94)', dark: 'rgba(20,31,51,0.94)' }
+      : surface("#F7FAFF", "#101A2D"),
+    cardTop: glass
+      ? { light: 'rgba(240,245,253,0.94)', dark: 'rgba(26,40,64,0.94)' }
+      : surface("#FFFFFF", "#142039"),
+    cardBottom: glass
+      ? { light: 'rgba(226,235,248,0.94)', dark: 'rgba(16,26,45,0.94)' }
+      : surface("#F0F5FF", "#0D1728"),
 
     proxyTop: surface("#FFFFFF", "#142039"),
     proxyBottom: surface("#F0F5FF", "#0D1728"),
 
-    cardBorder: line("#B5C7E5", "#30476F"),
+    cardBorder: glass
+      ? { light: 'rgba(150,175,214,0.55)', dark: 'rgba(90,120,175,0.5)' }
+      : line("#B5C7E5", "#30476F"),
 
-    tileBg: surfaceLight("#EDF3FC", "#162238"),
+    // 瓷砖底比卡片底亮一档（浅色近白、深色深灰蓝），在卡片里能分出来
+    tileBg: glass
+      ? { light: 'rgba(255,255,255,0.95)', dark: 'rgba(31,45,71,0.95)' }
+      : surfaceLight("#EDF3FC", "#162238"),
     tileIconBg: surfaceLight("#DFE9F8", "#1D3154"),
-    tileBorder: line("#B7C8E6", "#2E4876"),
+    tileBorder: glass
+      ? { light: 'rgba(165,188,222,0.5)', dark: 'rgba(100,130,185,0.45)' }
+      : line("#B7C8E6", "#2E4876"),
 
     scoreTrack: adaptive("#D8E1EA", "#273045"),
     scoreGlow: adaptive("#1AE27F", "#1AE27F"),
@@ -2782,10 +2803,9 @@ function servicePolicyCandidates(serviceId, category) {
     ],
 
     appleai: [
-      // Glass fork: 用户要走国内苹果 AI，DIRECT 放最前面，优先直连
-      "DIRECT",
-      "Apple-Intelligence",
+      // 2026-12-23 Xiao 指定走 Apple Intelligence 策略组节点（resolveServicePolicy 已固定，候选表仅作记录）
       "Apple Intelligence",
+      "Apple-Intelligence",
       "苹果 AI",
       "Apple AI"
     ],

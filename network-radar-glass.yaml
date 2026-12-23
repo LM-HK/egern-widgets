@@ -21,6 +21,10 @@ env_schema:
     name: AI 策略
     description: "AI 检测走的策略组，POLICY 为空时生效，留空自动匹配"
     default_value: ""
+  APPLE_AI:
+    name: 苹果AI策略
+    description: "苹果AI 检测走的策略组，默认 Apple Intelligence，不用改"
+    default_value: "Apple Intelligence"
   YS:
     name: 隐私打码
     description: "填 1 打码 IP，如 123.123.*.*；填 0 或留空不打码"
