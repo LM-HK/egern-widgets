@@ -1224,6 +1224,37 @@ export default async function (ctx) {
     risk === "中风险" ? C.amber :
     C.red;
 
+  // 2026-12-23 布局改版：延迟走势采样（ctx.storage 持久化，24h 内）
+  const TREND_LINES = [
+    { id: "youtube", name: "YouTube", url: "https://www.youtube.com/favicon.ico", tone: C.youtube },
+    { id: "google", name: "Google", url: "https://www.google.com/favicon.ico", tone: C.blue },
+    { id: "github", name: "GitHub", url: "https://github.com/favicon.ico", tone: C.purple },
+    { id: "claude", name: "Claude", url: "https://claude.ai/favicon.ico", tone: C.claude }
+  ];
+  const trendNow = await Promise.all(TREND_LINES.map(async function (line) {
+    const probes = [];
+    for (let i = 0; i < 3; i++) probes.push(await latencyProbePolicy(line.url, MAIN_POLICY));
+    const okMs = probes.filter(function (x) { return x.ok; }).map(function (x) { return x.ms; }).sort(function (a, b) { return a - b; });
+    return {
+      id: line.id, name: line.name, tone: line.tone,
+      ms: okMs.length ? okMs[Math.floor(okMs.length / 2)] : 0,
+      web: okMs.length ? okMs[0] : 0,
+      jitter: okMs.length > 1 ? okMs[okMs.length - 1] - okMs[0] : 0,
+      fail: 3 - okMs.length
+    };
+  }));
+  let trendSamples = [];
+  try {
+    const saved = ctx.storage && ctx.storage.getJSON ? ctx.storage.getJSON("network-radar-trend-v1") : null;
+    if (Array.isArray(saved)) trendSamples = saved;
+  } catch (_) {}
+  const trendCutoff = Date.now() - 24 * 3600 * 1000;
+  trendSamples = trendSamples.filter(function (x) { return x && x.t > trendCutoff; });
+  const trendPoint = { t: Date.now() };
+  trendNow.forEach(function (x) { trendPoint[x.id] = x.ms || null; });
+  trendSamples.push(trendPoint);
+  try { if (ctx.storage && ctx.storage.setJSON) ctx.storage.setJSON("network-radar-trend-v1", trendSamples); } catch (_) {}
+
   function merge(base, extra) {
     return scaleStyle(Object.assign({}, base || {}, extra || {}));
   }
@@ -2259,17 +2290,146 @@ const BRAND_SVG = {
     );
   }
 
+
+  // ===== 2026-12-23 布局改版（照 Xiao 截图，配色沿用原 palette/card）=====
+  function summaryCard() {
+    const mediaOk = media.filter(function (x) { return x.ok; }).length;
+    const aiOk = ai.filter(function (x) { return x.ok; }).length;
+    return card([
+      row([
+        image("waveform.path.ecg", C.blue, 13, 13),
+        text("网络诊断雷达", 13, "bold", C.text, { maxLines: 1 }),
+        text(timeLabel(now), 8, "medium", C.muted, { maxLines: 1 }),
+        spacer(),
+        pill("规则模式", C.blue, C.blueSoft, { padding: [2, 7] })
+      ], { gap: 4, alignItems: "center" }),
+      row([
+        metricBox("globe", "出口 IP", displayIP(exit.ip), C.green, { valueSize: 7 }),
+        metricBox("bolt.fill", "延迟", proxyLatency.ok ? proxyLatency.ms + " ms" : "失败", proxyLatencyColor, { valueSize: 9 }),
+        metricBox("checkmark.shield.fill", "纯净度", purity.score + " 分", purityColor, { valueSize: 9 }),
+        metricBox("play.rectangle.fill", "流媒体", mediaOk + "/" + media.length, C.purple, { valueSize: 9 }),
+        metricBox("sparkles", "AI 服务", aiOk + "/" + ai.length, C.blue, { valueSize: 9 })
+      ], { gap: 2 })
+    ], { padding: [7, 9], gap: 5 });
+  }
+
+  function exitCard() {
+    const place = [exit.country, exit.city].filter(Boolean).join(" ") || "未知地区";
+    const asnLabel = clean(exit.asn) ? (String(exit.asn).toUpperCase().indexOf("AS") === 0 ? exit.asn : "AS" + exit.asn) : (clean(exit.asname) || "ASN 未知");
+    return card([
+      row([
+        text("出口 · IPQuery", 8, "semibold", C.blue, { maxLines: 1 }),
+        spacer()
+      ], { gap: 3 }),
+      row([
+        col([
+          text(place, 11, "bold", C.text, { maxLines: 1, minScale: 0.6 }),
+          text(asnLabel, 7.5, "medium", C.muted, { maxLines: 1, minScale: 0.6 })
+        ], { flex: 1, gap: 1 }),
+        scoreGauge()
+      ], { gap: 4, alignItems: "center" })
+    ], { flex: 1, height: 92, padding: [6, 8], gap: 2 });
+  }
+
+  function locationCard() {
+    const city = clean(exit.city) || clean(exit.country) || "未知地区";
+    return card([
+      row([
+        text(flag(localExit.countryCode) || "🇨🇳", 9, "regular", C.text),
+        text(localArea, 9, "semibold", C.text, { maxLines: 1, minScale: 0.6 }),
+        spacer(),
+        text(flag(exit.countryCode) || "🌐", 9, "regular", C.text),
+        text(clean(exit.country) || city, 9, "medium", C.subtext, { maxLines: 1, minScale: 0.6 })
+      ], { gap: 3, alignItems: "center" }),
+      row([
+        image("bolt.fill", proxyLatencyColor, 11, 11),
+        text(proxyLatency.ok ? proxyLatency.ms + " ms" : "失败", 15, "bold", proxyLatencyColor, { maxLines: 1 }),
+        spacer(),
+        image("arrow.clockwise", C.muted, 10, 10)
+      ], { gap: 3, alignItems: "center" }),
+      text("上次测速 · " + timeLabel(now), 7.5, "medium", C.muted, { maxLines: 1 })
+    ], { flex: 1, height: 92, padding: [6, 8], gap: 4 });
+  }
+
+  function trendChartSVG() {
+    const W = 360, H = 110, padL = 30, padR = 6, padT = 6, padB = 14;
+    const maxMs = Math.max(500, Math.ceil(Math.max.apply(null, trendSamples.flatMap(function (x) {
+      return TREND_LINES.map(function (l) { return x[l.id] || 0; });
+    }).concat([1])) / 250) * 250);
+    const t0 = Date.now() - 24 * 3600 * 1000;
+    const X = function (t) { return padL + (W - padL - padR) * Math.min(1, Math.max(0, (t - t0) / (24 * 3600 * 1000))); };
+    const Y = function (ms) { return padT + (H - padT - padB) * (1 - Math.min(1, ms / maxMs)); };
+    const gridColor = uiColor(C.footerDivider), labelColor = uiColor(C.muted);
+    let out = '<svg xmlns="http://www.w3.org/2000/svg" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '">';
+    [0, 0.5, 1].forEach(function (f) {
+      const y = Y(maxMs * f);
+      out += '<line x1="' + padL + '" y1="' + y + '" x2="' + (W - padR) + '" y2="' + y + '" stroke="' + gridColor + '" stroke-width="0.6"/>';
+      out += '<text x="' + (padL - 3) + '" y="' + (y + 3) + '" text-anchor="end" font-size="8" fill="' + labelColor + '">' + Math.round(maxMs * f) + '</text>';
+    });
+    TREND_LINES.forEach(function (line) {
+      const pts = trendSamples.filter(function (x) { return x[line.id]; })
+        .map(function (x) { return X(x.t).toFixed(1) + "," + Y(x[line.id]).toFixed(1); });
+      const color = uiColor(line.tone);
+      if (pts.length > 1) out += '<polyline points="' + pts.join(" ") + '" fill="none" stroke="' + color + '" stroke-width="1.6"/>';
+      if (pts.length) {
+        const last = pts[pts.length - 1].split(",");
+        out += '<circle cx="' + last[0] + '" cy="' + last[1] + '" r="2.6" fill="' + color + '"/>';
+      }
+    });
+    out += '<text x="' + padL + '" y="' + (H - 2) + '" font-size="8" fill="' + labelColor + '">-24h</text>';
+    out += '<text x="' + (W / 2) + '" y="' + (H - 2) + '" text-anchor="middle" font-size="8" fill="' + labelColor + '">-12h</text>';
+    out += '<text x="' + (W - padR) + '" y="' + (H - 2) + '" text-anchor="end" font-size="8" fill="' + labelColor + '">现在</text>';
+    return out + "</svg>";
+  }
+
+  function trendCard() {
+    const dnsText = dnsServers.length ? dnsServers[0] : (dnsLabel || "未获取");
+    const head = function (v, w) { return text(v, 7.5, "medium", C.muted, { width: w, maxLines: 1, textAlign: "right" }); };
+    const cell = function (v, w, tone) { return text(v, 8, "semibold", tone || C.text, { width: w, maxLines: 1, textAlign: "right" }); };
+    const rows = trendNow.map(function (x) {
+      return row([
+        text("—", 9, "bold", x.tone, { width: 14, maxLines: 1 }),
+        text(x.name, 8.5, "medium", C.text, { flex: 1, maxLines: 1 }),
+        cell(x.ms ? x.ms + " ms" : "失败", 52, x.ms ? C.amber : C.red),
+        cell(x.web ? x.web + " ms" : "—", 52),
+        cell(x.jitter + " ms", 44),
+        cell(x.fail + "/3", 30, x.fail ? C.red : C.muted),
+        cell(timeLabel(now), 36, C.muted)
+      ], { gap: 2, alignItems: "center" });
+    });
+    return card([
+      row([
+        image("chart.line.uptrend.xyaxis", C.blue, 12, 12),
+        text("延迟走势", 11, "semibold", C.text, { maxLines: 1 }),
+        text("自动 " + REFRESH_MINUTES + "m", 7.5, "medium", C.muted, { maxLines: 1 }),
+        spacer(),
+        text(trendSamples.length + " 次采样", 7.5, "medium", C.purple, { maxLines: 1 })
+      ], { gap: 4, alignItems: "center" }),
+      row([
+        text("网络 " + networkName, 7.5, "medium", C.subtext, { flex: 1, maxLines: 1, minScale: 0.55 }),
+        text("本机 IP " + localIP, 7.5, "medium", C.subtext, { flex: 1, maxLines: 1, minScale: 0.55 }),
+        text("网关 " + gateway, 7.5, "medium", C.subtext, { flex: 1, maxLines: 1, minScale: 0.55 }),
+        text("DNS " + dnsText, 7.5, "medium", C.subtext, { flex: 1, maxLines: 1, minScale: 0.55 })
+      ], { gap: 3 }),
+      svgImage(trendChartSVG(), 360, 110, { borderRadius: 8 }),
+      row([
+        text("线路", 7.5, "medium", C.muted, { flex: 1, maxLines: 1 }),
+        head("延迟", 52), head("Web", 52), head("抖动", 44), head("失败", 30), head("更新", 36)
+      ], { gap: 2 })
+    ].concat(rows), { padding: [7, 9], gap: 4 });
+  }
+
   const dashboard = col(
     [
-      header(),
+      summaryCard(),
 
       row(
         [
-          localCard(),
-          proxyCard()
+          exitCard(),
+          locationCard()
         ],
         {
-          height: 122,
+          height: 92,
           gap: 6,
           alignItems: "start"
         }
@@ -2287,7 +2447,9 @@ const BRAND_SVG = {
         }
       ),
 
-      footer()
+      footer(),
+
+      trendCard()
     ],
     {
       // Glass fork: 大号自适应——flex 撑满 widget 高度，不留底边空白（原固定 342 在 iPhone Air 大号上留白）
@@ -3638,6 +3800,9 @@ function parseExitSource(data, sourceName) {
       )
     ),
     isp: cloud.name || isp,
+    org: clean(pick(data.org, getAt(data, "asn.org"), getAt(data, "connection.org"))),
+    asn: clean(pick(data.as, getAt(data, "asn.asn"), getAt(data, "connection.asn"), data.asn)),
+    asname: clean(pick(data.asname, getAt(data, "asn.name"), getAt(data, "connection.isp"))),
     cloudProvider: cloud.name,
     kind: classifyExitKind(flags),
     flags: flags
@@ -3856,6 +4021,9 @@ function mergeExitSources(sources) {
     country: bestField(sameIP, "country"),
     countryCode: countryCode(bestField(sameIP, "countryCode")),
     isp: cloud.name || bestField(sameIP, "isp") || "未知组织",
+    org: bestField(sameIP, "org"),
+    asn: bestField(sameIP, "asn"),
+    asname: bestField(sameIP, "asname"),
     cloudProvider: cloud.name,
     kind: kind,
     flags: mergedFlags,

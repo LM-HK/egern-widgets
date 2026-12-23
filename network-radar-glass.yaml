@@ -1,5 +1,5 @@
 name: "📡 网络诊断雷达 · 透明版"
-description: "网络诊断雷达：本地网络、当前代理、流媒体/AI 解锁检测与 IP 纯净评分；glass 默认透明"
+description: "网络诊断雷达：出口/延迟/纯净度汇总、流媒体/AI 解锁检测、IP 纯净评分与 24h 延迟走势；glass 默认透明"
 author: "lylywayr · glass fork"
 homepage: "https://github.com/lylywayr/NetWork-Module"
 icon: "waveform.path.ecg"
@@ -40,7 +40,7 @@ env_schema:
 scriptings:
 - generic:
     name: network-radar-glass
-    script_url: https://cdn.jsdelivr.net/gh/LM-HK/egern-widgets@3802b80c37b79d454ac7a2888b04fc64af4e9dfe/network-radar-glass.js
+    script_url: https://cdn.jsdelivr.net/gh/LM-HK/egern-widgets@main/network-radar-glass.js
     timeout: 60
 
 widgets:
