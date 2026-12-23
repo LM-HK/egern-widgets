@@ -979,9 +979,10 @@ export default async function (ctx) {
   }
 
   async function getProxyLatency() {
+    // Xiao 2026-12-23: 延迟测速改直连，不走代理节点
     const measured = await measureLatencySetPolicy(
       GLOBAL_PROXY_LATENCY_URLS,
-      MAIN_POLICY
+      "DIRECT"
     );
 
     return {
