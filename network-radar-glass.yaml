@@ -1,5 +1,5 @@
 name: "📡 网络诊断雷达 · 透明版"
-description: "网络诊断雷达：出口/延迟/纯净度汇总、流媒体/AI 解锁检测、IP 纯净评分与 24h 延迟走势；glass 默认透明"
+description: "网络诊断雷达：出口/延迟/纯净度汇总、流媒体/AI 解锁检测、IP 纯净评分；glass 默认透明"
 author: "lylywayr · glass fork"
 homepage: "https://github.com/lylywayr/NetWork-Module"
 icon: "waveform.path.ecg"
