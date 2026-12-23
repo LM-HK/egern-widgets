@@ -44,7 +44,7 @@ env_schema:
 scriptings:
 - generic:
     name: network-radar-glass
-    script_url: https://cdn.jsdelivr.net/gh/LM-HK/egern-widgets@main/network-radar-glass.js
+    script_url: https://cdn.jsdelivr.net/gh/LM-HK/egern-widgets@7c8b4c9a4596655f47071176f7b2b8a3f2bc5e89/network-radar-glass.js
     timeout: 60
 
 widgets:
