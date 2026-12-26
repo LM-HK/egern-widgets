@@ -117,7 +117,6 @@ export default async function (ctx) {
   ];
 
   const AI_SERVICE_IDS = [
-    "chatgpt",
     "muse",
     "gemini",
     "pickle",
@@ -1179,7 +1178,7 @@ export default async function (ctx) {
     ]),
 
     Promise.all([
-      testService("chatgpt", "ChatGPT", "chatgpt", C.chatgpt, "https://chatgpt.com/", aiPolicyMap.chatgpt),
+      testService("cue", "Cue", "cue", C.chatgpt, "https://cue.im/", aiPolicyMap.muse),
       testService("muse", "Muse", "muse", C.muse, "https://www.meta.ai/", aiPolicyMap.muse),
       testService("gemini", "Gemini", "gemini", C.gemini, "https://generativelanguage.googleapis.com/", aiPolicyMap.gemini),
       testService("pickle", "Pickle", "pickle", C.pickle, "https://www.pickle.com/", aiPolicyMap.pickle),
@@ -2016,8 +2015,10 @@ const BRAND_SVG = {
               ? "E"
               : item.kind === "x"
                 ? "X"
-                : item.kind === "muse"
-                  ? "M"
+                : item.kind === "cue"
+                  ? "C"
+                  : item.kind === "muse"
+                    ? "M"
                   : item.kind === "doubao"
                     ? "豆"
                     : "AI";
