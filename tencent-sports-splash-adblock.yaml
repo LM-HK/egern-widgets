@@ -12,12 +12,12 @@ homepage: https://github.com/Hey-sayiwanna/TencentSports-Surge
 scriptings:
   - http_request:
       name: "腾讯体育去贴片"
-      script_url: https://cdn.jsdelivr.net/gh/LM-HK/egern-widgets@main/tencent-sports-adblock.js
+      script_url: https://cdn.jsdelivr.net/gh/LM-HK/egern-widgets@5ac7bb4445aec2636b0a8f7b2b62ec45028008fd/tencent-sports-adblock.js
       timeout: 10
       match: ^https?:\/\/(?!fairplay\.)[^\/]+\.l\.qq\.com\/
   - http_request:
       name: "腾讯体育去开屏SSP"
-      script_url: https://cdn.jsdelivr.net/gh/LM-HK/egern-widgets@main/tencent-sports-adblock.js
+      script_url: https://cdn.jsdelivr.net/gh/LM-HK/egern-widgets@5ac7bb4445aec2636b0a8f7b2b62ec45028008fd/tencent-sports-adblock.js
       timeout: 10
       match: ^https?:\/\/(sports\.ssp\.qq\.com\/app|playproxy\.video\.qq\.com\/monet\/)
 rules:
