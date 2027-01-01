@@ -10,6 +10,7 @@ description: >-
   需开屏蔽 QUIC，否则 MITM 脚本可能不触发。
 author: "小明（原作者：奶思 · 参考 blackmatrix7/墨鱼公开规则）"
 homepage: https://github.com/fmz200/wool_scripts
+icon: https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/a1/67/72/a167724f-9cc7-8dc6-974f-0f78741077bf/AppIcon-0-0-1x_U007epad-0-1-85-220.png/512x512bb.jpg
 scriptings:
   - http_request:
       name: "去哪儿去开屏"
