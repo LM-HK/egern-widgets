@@ -1,10 +1,9 @@
-// 票根去开屏（自有广告配置清理）
-// 2027-01-01 抓包 507 实测：开屏不是亦帆/穿山甲现拉的（本次无 get_ads/adsc），
-// 是票根自有接口 pss.txffp.com/pss/app/common/appapi/ 下发的广告位配置
-// （响应含 adArea/ads/picUrl，素材在 pss.txffp.com/piaogen/images/advert/），
-// 启动时预拉、缓存后下次冷启动展示。所以只拦第三方 SDK 治不了。
-// 本脚本挂在该接口的响应上：只当响应里出现广告位结构（adArea）时，
-// 把每个广告位的 ads 清空；其他业务响应（用户信息、票夹、订单等）原样放行。
+// 票根去开屏 温和版v3（2027-01-01 v2闪退修复）
+// v2 嫌疑：1) ads=[] 清空数组，App 若直接取 ads[0] 会越界闪退；
+//          2) 非广告响应也 return {body:text} 重写，丢 status/headers，
+//             二进制/加密响应经 text() 往返可能损坏。
+// v3：非广告响应直接 return 不碰；广告响应保留 ads 数组长度与每个广告对象
+//     全部字段，只把图片/跳转字段置空、展示时长置 0，结构不变。
 export default async function (ctx) {
   let text;
   try {
@@ -13,25 +12,44 @@ export default async function (ctx) {
     return;
   }
   if (!text || !text.includes("adArea")) {
-    return { body: text };
+    return; // 原样放行，不重写 body/status/headers
   }
   try {
     const obj = JSON.parse(text);
-    const clear = (node) => {
+    const PIC_KEYS = ["picUrl", "imageUrl", "imgUrl", "pic", "image", "materialUrl"];
+    const LINK_KEYS = ["directUrl", "linkUrl", "jumpUrl", "url", "clickUrl"];
+    const TIME_KEYS = ["duration", "showTime", "displayTime", "showDuration", "countdown"];
+    const soften = (node) => {
       if (Array.isArray(node)) {
-        node.forEach(clear);
+        node.forEach(soften);
       } else if (node && typeof node === "object") {
-        if ("adArea" in node && Array.isArray(node.ads)) node.ads = [];
-        Object.values(node).forEach(clear);
+        if ("adArea" in node && Array.isArray(node.ads)) {
+          node.ads.forEach((ad) => {
+            if (!ad || typeof ad !== "object") return;
+            PIC_KEYS.forEach((k) => { if (k in ad) ad[k] = ""; });
+            LINK_KEYS.forEach((k) => { if (k in ad) ad[k] = ""; });
+            TIME_KEYS.forEach((k) => { if (k in ad) ad[k] = 0; });
+          });
+        }
+        Object.values(node).forEach(soften);
       }
     };
-    clear(obj);
+    soften(obj);
+    const headers = {};
+    try {
+      const orig = ctx.response.headers || {};
+      Object.keys(orig).forEach((k) => {
+        const lk = k.toLowerCase();
+        if (lk !== "content-length" && lk !== "content-encoding") headers[k] = orig[k];
+      });
+    } catch (_) {}
+    if (!Object.keys(headers).length) headers["Content-Type"] = "application/json";
     return {
       status: ctx.response.status || 200,
-      headers: { "Content-Type": "application/json" },
+      headers,
       body: JSON.stringify(obj),
     };
   } catch (_) {
-    return { body: text };
+    return; // 解析失败原样放行，宁可有广告也别闪退
   }
 }
