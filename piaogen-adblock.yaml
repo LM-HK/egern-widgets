@@ -6,7 +6,7 @@ scriptings:
 - http_response:
     name: 票根去开屏（温和版v3）
     match: ^https://pss\.txffp\.com/pss/app/common/appapi/
-    script_url: https://cdn.jsdelivr.net/gh/LM-HK/egern-widgets@main/piaogen-adblock.js
+    script_url: https://cdn.jsdelivr.net/gh/LM-HK/egern-widgets@7294f01d0bfe64b02dae76713fa5c39d84742aec/piaogen-adblock.js
     body_required: true
     timeout: 10
 rules:
