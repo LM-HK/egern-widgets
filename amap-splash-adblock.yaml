@@ -1,35 +1,69 @@
 name: 高德地图去开屏
-description: 只去除高德地图开屏广告，不动其他界面与功能。开屏初始化/配置接口改为直接返回 200 空 JSON（不做断连 REJECT，避免高德回落到本地兜底开屏），并拦截开屏预加载接口与开屏素材 CDN。App 里已缓存的开屏素材可能需要清缓存或重装 App 才会彻底消失。
+description: >-
+  强力版（2027-01-01 草稿，未上传）：只保导航、定位、搜索、路线规划核心，其余推广都可以不要。
+  开屏下发/预拉接口（shield/dsp/app/startup/init、valueadded/alimama/splash_screen、
+  aos/alimama/splash_screen 及 _rt 实时版）脚本回 200 空 JSON，不用 REJECT 断连，避免回落本地兜底开屏；
+  首页信息流、热词、附近推荐、打车推广、我的页面推广、活动弹窗、天气推广等一并回空；
+  广告/日志/活动域名整域 REJECT。副作用：首页推荐、打车优惠、活动位、天气卡、我的页面推广空白属预期。
+  已缓存开屏必须卸载重装高德（只清缓存不够），且顺序是先装强力版模块、再重装 App，
+  连开两次冷启动看开屏，并确认定位、搜索、路线规划、导航正常。
 author: "小明（原作者：奶思 · Egern adaptation: ErrBin）"
 homepage: https://github.com/fmz200/wool_scripts
 icon: https://egern.pages.dev/assets/icons/fmz200/wool_scripts/Loon/plugin/split/partG/AutoNavi.webp
 scriptings:
-  # 开屏广告初始化/预加载/下发接口：直接返回 200 空 JSON，让高德认为「无开屏广告」。
-  # 这里不能用 REJECT：断连会让高德回落到本地缓存的兜底开屏，正好就是冷启动第一次仍弹开屏的原因。
+  # 脚本回空（配套 amap-splash-adblock.js 无需改动，仍返回 200 {}）：
+  # 开屏三接口扩大到全部推广路径。注意不拦路线规划/导航接口本身
+  # （bus/plan、perception/drive 等响应体清理需专用脚本，回空会弄坏导航）。
   - http_request:
       name: "高德去开屏"
       script_url: https://cdn.jsdelivr.net/gh/LM-HK/egern-widgets@main/amap-splash-adblock.js
       timeout: 10
-      match: (?i:^https?:\/\/[^/]+\.amap\.com\/ws\/(shield\/dsp\/app\/startup\/init|valueadded\/alimama\/splash_screen|aos\/alimama\/splash_screen))
+      match: (?i:^https?:\/\/[^/]+\.amap\.com\/(ws\/(shield\/(dsp\/(app\/startup\/init|profile\/index\/nodefaas)|frogserver\/aocs\/updatable|search\/(new_hotword|nearbyrec_smart)|search_bff\/hotword|search_poi\/(tips_adv|mps)|scene\/recommend)|valueadded\/|aos\/(alimama\/splash_screen|main\/page\/product\/list)|asa\/ads_attribution|message\/notice\/list|msgbox\/|promotion-web\/resource|boss\/order_web\/\w+_information|faas\/amap-navigation\/(card-service-(car-end|route-plan)|main-page|main-page-assets|main-page-location|ridewalk-end-fc|usr-profile-fc\/homeV2))|v\d\/ai_rec\/|banner\/lists\/))
 rules:
-  # 阿里妈妈开屏信息域名（纯广告域名，拦掉不影响地图、导航、搜索等正常功能）
+  # 阿里妈妈开屏信息域名（原模块）
   - domain_suffix:
       match: amap-aos-info-nogw.amap.com
       policy: REJECT
-  # 开屏素材图片 CDN（开屏图、开屏视频封面都从这里下发）
+  # 开屏素材 CDN（原模块）
   - domain_suffix:
       match: free-aos-cdn-image.amap.com
       policy: REJECT
   - domain_suffix:
       match: optimus-ads.amap.com
       policy: REJECT
-  # 开屏素材文件（兜底再按路径拦一次）
+  - domain:
+      match: optimus-ads.amap.com.w.alikunlun.com
+      policy: REJECT
+  # fmz200/奶思公开规则的广告/日志/活动域名
+  - domain_suffix:
+      match: adiu.amap.com
+      policy: REJECT
+  - domain_suffix:
+      match: logs.amap.com
+      policy: REJECT
+  - domain_suffix:
+      match: dualstack-logs.amap.com
+      policy: REJECT
+  - domain_suffix:
+      match: page.amap.com
+      policy: REJECT
+  - domain:
+      match: icloud-amap.com
+      policy: REJECT
+  - domain_suffix:
+      match: shouji.sougou.com
+      policy: REJECT
+  - domain_suffix:
+      match: u51.me
+      policy: REJECT
+  # 可莉版广告素材域名
+  - domain_suffix:
+      match: v.smtcdns.com
+      policy: REJECT
+  # 开屏素材文件兜底（原模块）
   - url_regex:
-      match: "^https?://optimus-ads\\.amap\\.com/uploadimg/"
+      match: "^https?://[^/]+\\.amap\\.com/uploadimg/.*\\.gif"
       policy: REJECT
 mitm:
   hostnames:
-    - m*.amap.com
-    - amap-aos-info-nogw.amap.com
-    - optimus-ads.amap.com
-    - free-aos-cdn-image.amap.com
+    - "*.amap.com"
