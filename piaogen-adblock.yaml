@@ -10,6 +10,7 @@ description: >-
   已缓存开屏必须卸载重装票根（只清缓存不够），先装模块再重装 App，
   连开两次冷启动，并确认购票/订单页面正常。
 author: "小明"
+icon: https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/ba/b5/73/bab573e9-7eb9-9c89-0781-6a4d86d5c107/AppIcon-0-0-1x_U007emarketing-0-3-0-85-220.png/512x512bb.jpg
 rules:
   # 亦帆广告聚合（抓包实测：开屏下发 adsc、配置 app、统计 batchUpload）
   - domain_suffix:

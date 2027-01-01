@@ -1,6 +1,6 @@
 {
   "name": "Ming Icons",
-  "description": "Jennie Icons + mini icons + ginibond 合并，另加久事体育、美团、小黄鸭、吹雪云、万年历与智慧苏州。",
+  "description": "Jennie Icons + mini icons + ginibond 合并，另加久事体育、美团、小黄鸭、吹雪云、万年历与智慧苏州、票根。",
   "icons": [
     {
       "name": "Amazon",
@@ -1205,6 +1205,14 @@
     {
       "name": "51cg",
       "url": "https://cdn.jsdelivr.net/gh/LM-HK/egern-widgets@main/51cg.png"
+    },
+    {
+      "name": "票根",
+      "url": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/ba/b5/73/bab573e9-7eb9-9c89-0781-6a4d86d5c107/AppIcon-0-0-1x_U007emarketing-0-3-0-85-220.png/512x512bb.jpg"
+    },
+    {
+      "name": "Piaogen",
+      "url": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/ba/b5/73/bab573e9-7eb9-9c89-0781-6a4d86d5c107/AppIcon-0-0-1x_U007emarketing-0-3-0-85-220.png/512x512bb.jpg"
     }
   ]
 }
