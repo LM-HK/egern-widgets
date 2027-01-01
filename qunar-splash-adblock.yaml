@@ -13,7 +13,7 @@ homepage: https://github.com/fmz200/wool_scripts
 scriptings:
   - http_request:
       name: "去哪儿去开屏"
-      script_url: https://cdn.jsdelivr.net/gh/LM-HK/egern-widgets@main/qunar-adblock.js
+      script_url: https://cdn.jsdelivr.net/gh/LM-HK/egern-widgets@3ad0064ccfc38fcfe281cf769ddb43c7c706b44d/qunar-adblock.js
       timeout: 10
       match: ^https?:\/\/(homefront\.qunar\.com\/front\/splash\/ad|client\.qunar\.com\/pitcher-proxy\?(?:[^#]*&)?qrt=p_splashAd|qde\.qunar\.com\/preload)
 rules:
