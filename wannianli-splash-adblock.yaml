@@ -1,5 +1,5 @@
 name: 万年历去开屏
-description: 拦截优路万年历的广告服务器，开屏广告随之去掉。开屏实测走 dspad.51wnl-cq.com/api/ads/GetBidAd（posid=HSPADIOS），已单独拦截；同服务器的横幅广告也会一并消失，但不影响日历、天气、黄历等核心功能。已缓存的开屏需清缓存或重装 App 才会消失。
+description: 拦截优路万年历的广告服务器，开屏广告随之去掉。2027-01-01 抓包确认开屏已切到第三方聚合 SDK（穿山甲、快手联盟、友盟、神马/UC、百度联盟、优酷 DSP 等），旧自有广告域名保留并新增聚合拉取、统计与素材域名一并拦截；不影响日历、天气、黄历等核心功能，个推推送 ido.gepush.com 未拦截。注意穿山甲、快手、友盟等为全局 SDK 域名，其他 App 的同类广告也会被拦。已缓存的开屏需清缓存或重装 App 才会消失。
 author: "小明"
 rules:
   # 优路万年历开屏广告（实测抓包：dspad GetBidAd，posid=HSPADIOS）
@@ -15,4 +15,91 @@ rules:
       policy: REJECT
   - domain_suffix:
       match: "adextra.51wnl-cq.com"
+      policy: REJECT
+  # 2027-01-01 抓包：万年历自有广告（新）
+  - domain_suffix:
+      match: "adn.51wnl-cq.com"
+      policy: REJECT
+  # 未知 SSP 聚合
+  - domain_suffix:
+      match: "ssp.iytcdn.com"
+      policy: REJECT
+  # 穿山甲拉取
+  - domain_suffix:
+      match: "api-access.pangolin-sdk-toutiao.com"
+      policy: REJECT
+  # 快手联盟
+  - domain_suffix:
+      match: "open.e.kuaishou.com"
+      policy: REJECT
+  # 友盟聚合
+  - domain_suffix:
+      match: "dsp.ads.umeng.com"
+      policy: REJECT
+  # 神马/UC SSP
+  - domain_suffix:
+      match: "hc-ssp.sm.cn"
+      policy: REJECT
+  # 百度联盟
+  - domain_suffix:
+      match: "mobads-pre-config.cdn.bcebos.com"
+      policy: REJECT
+  # 优酷 DSP
+  - domain_suffix:
+      match: "youku-dsp.youku.com"
+      policy: REJECT
+  # 穿山甲统计
+  - domain_suffix:
+      match: "pangolin-sdk-toutiao1.com"
+      policy: REJECT
+  # 穿山甲日志
+  - domain_suffix:
+      match: "pangolin-sdk-toutiao-b.com"
+      policy: REJECT
+  # 穿山甲素材/开屏视频 CDN
+  - domain_suffix:
+      match: "pglstatp-toutiao.com"
+      policy: REJECT
+  # 快手广告素材
+  - domain_suffix:
+      match: "adkwai.com"
+      policy: REJECT
+  # UC 联盟配置
+  - domain_suffix:
+      match: "partner.uc.cn"
+      policy: REJECT
+  # 神马日志
+  - domain_suffix:
+      match: "sdk-log.partner.sm.cn"
+      policy: REJECT
+  - domain_suffix:
+      match: "content-understand-strategy.sm.cn"
+      policy: REJECT
+  # 字节 SDK 遥测
+  - domain_suffix:
+      match: "mssdk.volces.com"
+      policy: REJECT
+  - domain_suffix:
+      match: "apmplus.volces.com"
+      policy: REJECT
+  - domain_suffix:
+      match: "toblog.ctobsnssdk.com"
+      policy: REJECT
+  - domain_suffix:
+      match: "analytics.oceanengine.com"
+      policy: REJECT
+  # 友盟统计
+  - domain_suffix:
+      match: "cnlogs.umeng.com"
+      policy: REJECT
+  - domain_suffix:
+      match: "utoken.umeng.com"
+      policy: REJECT
+  # 快手相关
+  - domain_suffix:
+      match: "gdfp.gifshow.com"
+      policy: REJECT
+  # 途虎广告
+  - domain_suffix:
+      match: "mkt-advertisement.tuhu.cn"
       policy: REJECT
