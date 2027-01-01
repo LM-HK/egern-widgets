@@ -1,47 +1,97 @@
 name: 中国电信去广告
 description: >-
-  去除中国电信 App、掌厅欢迎页与天翼云盘的开屏广告。开屏接口和开屏素材不再直接断连 REJECT，改由脚本返回 200
-  空 JSON / 1x1 透明图：断连会让 App 回落到本地缓存或兜底开屏，这正是「时好时坏」的原因。2027-01-01 抓包确认开屏为预拉缓存，
-  新增拦截活动预拉接口 appupdates.189.cn/actives/multiactiveiosclient.json（脚本返回空 JSON，不拦整域，区号表等不受影响），
-  并 REJECT 行为埋点域名。已缓存的开屏素材需清缓存或重装 App 才会彻底消失，更新后连开两次冷启动验证。
-  只动开屏、活动预拉与已知广告/埋点域名，不碰查话费、流量、宽带等业务接口；副作用可能是首页活动位不显示。
+  强力版（2027-01-01 草稿，未上传）：用户标准是只要能打开看套餐剩余用量，其余都可以不要。
+  因此除 capp.189.cn 业务主机（只拦 queryMiniList 小程序营销列表）和未抓到的未知主机（用量/登录接口
+  不在 2027-01-01 抓包 500/501 里，不能误杀）外，已知广告、活动预拉、公告、首页图标、掌厅、
+  天翼云盘、开屏视频 license、埋点、第三方广告 SDK 全部拦截。副作用：首页图标/活动位/小程序/
+  云盘入口空白或打不开，属预期。已缓存开屏必须卸载重装（只清缓存不够），更新后连开两次冷启动，
+  并确认套餐剩余用量能正常显示；若用量也空白，说明用量接口在被拦主机里，需抓一次打开用量页的包再放行。
 author: "小明（原作者：奶思 · Egern adaptation: ErrBin）"
 homepage: https://github.com/fmz200/wool_scripts
 icon: https://egern.pages.dev/assets/icons/fmz200/wool_scripts/Loon/plugin/split/partZ/ChinaTelecom.webp
 scriptings:
-  # 开屏接口：掌厅欢迎页整个路径（/zt-app/welcome/，含 .*Animation 动画素材）+ 天翼云盘开屏横幅接口
-  # + 活动预拉接口（/actives/multiactiveiosclient.json，2027-01-01 抓包：开屏结束后请求、疑为下次开屏/活动预拉，响应加密）。
-  # 不能用 REJECT：断连/404 会让 App 回落到本地缓存或兜底开屏，
-  # 于是「无后台冷启动第一次进」仍弹一次开屏 —— 就是用户说的「时好时坏」。
-  # 素材类返回 1x1 透明 GIF（等价 reject-img），配置类返回空 JSON（等价 reject-dict）。
-  # 配套 china-telecom-adblock.js 对 .json 已返回空 JSON，无需改动。
+  # 脚本回空（不用 REJECT 断连，避免回落缓存/兜底开屏），配套 china-telecom-adblock.js 无需改动：
+  # 1) appupdates.189.cn 整个主机：活动预拉 actives/、CDNNoticeConfig、clientmonitor、区号表全不要
+  # 2) capp.189.cn 只拦小程序营销列表及广告类路径，业务路径（用量等）放行
   - http_request:
       name: "中国电信去开屏"
       script_url: https://cdn.jsdelivr.net/gh/LM-HK/egern-widgets@main/china-telecom-adblock.js
       timeout: 10
-      match: ^https?:\/\/(zt-app\.go189\.cn\/zt-app\/welcome\/|api\.cloud\.189\.cn\/guns\/getOpenscreenBanners|appupdates\.189\.cn\/actives\/multiactiveiosclient\.json)
+      match: ^https?:\/\/(appupdates\.189\.cn\/|capp\.189\.cn\/[^?]*\/(queryMiniList|ad|ads|banner|popup|promotion|splash|welcome|active)[^?]*)
 rules:
-  # 集团广告域名（纯广告域名，拦掉不影响业务）
+  # 掌厅欢迎/营销整主机（fmz200 公开规则 zt-app welcome 扩大到整主机）
   - domain:
-      match: ad.21cn.com
+      match: zt-app.go189.cn
+      policy: REJECT
+  # 天翼云盘整主机（开屏 splash/getOpenscreenBanners 扩大；云盘入口不要了）
+  - domain:
+      match: cloud.189.cn
       policy: REJECT
   - domain:
-      match: ad.k.21cn.com
+      match: api.cloud.189.cn
       policy: REJECT
+  # 首页图标/静态素材整主机（抓包 501 w.189.cn/bigdata/*.png；图标空白属预期）
   - domain:
-      match: admarket.21cn.com
+      match: w.189.cn
       policy: REJECT
-  - domain:
-      match: adshows.21cn.com
+  # 21cn 整域（fmz200 公开规则 ad/ad.k/admarket/adshows 扩大；21cn 邮箱/新闻不要了）
+  - domain_suffix:
+      match: 21cn.com
       policy: REJECT
-  # 行为埋点（2027-01-01 抓包）
+  # 行为埋点（抓包 500/501）
   - domain:
       match: bigdata-behaviordata.189.cn
       policy: REJECT
   - domain:
       match: res-behaviordata-app.189.cn
       policy: REJECT
-  # 广告服务器 IP
+  # 阿里 mPaaS 日志（抓包 501，精确主机）
+  - domain:
+      match: mdap.mpaas.cn-hangzhou.aliyuncs.com
+      policy: REJECT
+  # 开屏视频 license（抓包启动即请求；App 内视频不要了，共享域名其他 App 视频也可能受影响）
+  - domain:
+      match: license.vod2.myqcloud.com
+      policy: REJECT
+  # 字节 SDK 设置（抓包 500，精确主机，全局域名）
+  - domain:
+      match: is.snssdk.com
+      policy: REJECT
+  # 第三方广告 SDK 预防拦截（电信抓包未出现，万年历抓包实测的同类开屏 SDK；全局域名）
+  - domain:
+      match: ssp.iytcdn.com
+      policy: REJECT
+  - domain:
+      match: api-access.pangolin-sdk-toutiao.com
+      policy: REJECT
+  - domain_suffix:
+      match: pangolin-sdk-toutiao1.com
+      policy: REJECT
+  - domain_suffix:
+      match: pglstatp-toutiao.com
+      policy: REJECT
+  - domain:
+      match: open.e.kuaishou.com
+      policy: REJECT
+  - domain_suffix:
+      match: adkwai.com
+      policy: REJECT
+  - domain:
+      match: dsp.ads.umeng.com
+      policy: REJECT
+  - domain:
+      match: hc-ssp.sm.cn
+      policy: REJECT
+  - domain:
+      match: mobads-pre-config.cdn.bcebos.com
+      policy: REJECT
+  - domain:
+      match: youku-dsp.youku.com
+      policy: REJECT
+  - domain_suffix:
+      match: gdt.qq.com
+      policy: REJECT
+  # 广告服务器 IP（fmz200 公开规则）
   - ip_cidr:
       match: 122.229.8.47/32
       policy: REJECT
@@ -50,13 +100,7 @@ rules:
       match: 122.229.29.89/32
       policy: REJECT
       no_resolve: true
-  # 中国电信 App 的静态开屏页资源（原版 rewrites 段在 Egern 模块里不认该键，改成 rules 拦截）
-  - url_regex:
-      match: "^https?://cloud\\.189\\.cn/include/splash/"
-      policy: REJECT
 mitm:
   hostnames:
-    - cloud.189.cn
-    - api.cloud.189.cn
-    - zt-app.go189.cn
     - appupdates.189.cn
+    - capp.189.cn
