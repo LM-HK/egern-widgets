@@ -6,7 +6,7 @@ scriptings:
 - http_response:
     name: 票根去开屏（自有广告位清理）
     match: ^https://pss\.txffp\.com/pss/app/common/appapi/
-    script_url: https://cdn.jsdelivr.net/gh/LM-HK/egern-widgets@main/piaogen-adblock.js
+    script_url: https://cdn.jsdelivr.net/gh/LM-HK/egern-widgets@e7feff9472ac99b039e2b854115fb398fa2f7946/piaogen-adblock.js
     body_required: true
     timeout: 10
 rules:
