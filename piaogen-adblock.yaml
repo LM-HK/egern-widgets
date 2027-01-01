@@ -1,0 +1,100 @@
+# 票根去广告强力版，2027-01-01 Loon 抓包 capture 504 实测拼制，无配套脚本，纯规则。
+name: 票根去广告
+description: >-
+  强力版（2027-01-01 草稿，未上传）：开屏广告走亦帆 yfanads 聚合 + 穿山甲
+  pangolin 下发（抓包实测 api.yfanads.com/api/v2/ads/adsc 与
+  api-access.pangolin-sdk-toutiao.com/api/ad/union/sdk/get_ads/），
+  本版把聚合拉取、统计、素材、京东联盟、友盟/埋点日志一并拦截。
+  票根核心接口 pss.txffp.com 不拦截，购票、订单、票夹不受影响。
+  穿山甲、快手、优量汇等为全局 SDK 域名，其他 App 同类广告也会被拦。
+  已缓存开屏必须卸载重装票根（只清缓存不够），先装模块再重装 App，
+  连开两次冷启动，并确认购票/订单页面正常。
+author: "小明"
+rules:
+  # 亦帆广告聚合（抓包实测：开屏下发 adsc、配置 app、统计 batchUpload）
+  - domain_suffix:
+      match: "yfanads.com"
+      policy: REJECT
+  - domain_suffix:
+      match: "yfanads.cn"
+      policy: REJECT
+  # 穿山甲拉取/统计/日志/素材（抓包实测 get_ads + settings + stats）
+  - domain_suffix:
+      match: "pangolin-sdk-toutiao.com"
+      policy: REJECT
+  - domain_suffix:
+      match: "pangolin-sdk-toutiao1.com"
+      policy: REJECT
+  - domain_suffix:
+      match: "pangolin-sdk-toutiao-b.com"
+      policy: REJECT
+  - domain_suffix:
+      match: "pglstatp-toutiao.com"
+      policy: REJECT
+  # 京东联盟广告（抓包实测 dsp-x / janapi）
+  - domain:
+      match: "dsp-x.jd.com"
+      policy: REJECT
+  - domain:
+      match: "janapi.jd.com"
+      policy: REJECT
+  - domain:
+      match: "xlog.jd.com"
+      policy: REJECT
+  # 友盟统计/反作弊（抓包实测 cnlogs 53 条、utoken）
+  - domain:
+      match: "cnlogs.umeng.com"
+      policy: REJECT
+  - domain:
+      match: "utoken.umeng.com"
+      policy: REJECT
+  - domain:
+      match: "dsp.ads.umeng.com"
+      policy: REJECT
+  # 埋点/遥测（抓包实测）
+  - domain:
+      match: "quicktracking-api.cywetc.com"
+      policy: REJECT
+  - domain:
+      match: "mssdk.volces.com"
+      policy: REJECT
+  - domain:
+      match: "apmplus.volces.com"
+      policy: REJECT
+  - domain:
+      match: "toblog.ctobsnssdk.com"
+      policy: REJECT
+  - domain:
+      match: "is.snssdk.com"
+      policy: REJECT
+  - domain:
+      match: "webcast-open.douyin.com"
+      policy: REJECT
+  - domain:
+      match: "vod-license-m.volccdn.com"
+      policy: REJECT
+  - domain:
+      match: "yumao.puata.info"
+      policy: REJECT
+  # 其他开屏 SDK 预防拦截（与万年历/电信强力版一致，全局域名）
+  - domain:
+      match: "open.e.kuaishou.com"
+      policy: REJECT
+  - domain_suffix:
+      match: "adkwai.com"
+      policy: REJECT
+  - domain:
+      match: "ssp.iytcdn.com"
+      policy: REJECT
+  - domain:
+      match: "hc-ssp.sm.cn"
+      policy: REJECT
+  - domain:
+      match: "mobads-pre-config.cdn.bcebos.com"
+      policy: REJECT
+  - domain:
+      match: "youku-dsp.youku.com"
+      policy: REJECT
+  - domain:
+      match: "gdt.qq.com"
+      policy: REJECT
