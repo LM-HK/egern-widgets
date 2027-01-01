@@ -117,3 +117,11 @@ https://cdn.jsdelivr.net/gh/LM-HK/egern-widgets@main/taobao.yaml
 ## 微信小程序去广告（增强版）
 
 https://cdn.jsdelivr.net/gh/LM-HK/egern-widgets@main/wechat-mini-ads.yaml
+
+## 番茄小说去广告
+
+https://cdn.jsdelivr.net/gh/LM-HK/egern-widgets@main/fanqie-novel-adblock.yaml
+
+## 票根去广告
+
+https://cdn.jsdelivr.net/gh/LM-HK/egern-widgets@main/piaogen-adblock.yaml
