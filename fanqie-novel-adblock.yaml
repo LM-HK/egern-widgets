@@ -1,0 +1,328 @@
+# 基于 fmz200/wool_scripts 番茄小说模块（作者：奶思，GPL-3.0）强力适配，
+# 并参考可莉公开番茄规则的广告/日志域名。无配套脚本，纯规则+重写。
+name: 番茄小说去广告
+description: >-
+  强力版（2027-01-01 草稿，未上传）：开屏、章末、阅读底部、听书贴片/中断广告、
+  悬浮部件、福利标签、短剧/直播推广、广告素材与埋点日志一并拦截。
+  不用看视频无限听书靠的是拦掉听书中断广告的下发（穿山甲/snssdk 广告接口），
+  本版完整保留并加强这部分；正文与听书音频走的 fqnovel/snssdk/zijieapi/byteimg
+  核心域名不整域拦截，只拦精确广告主机，避免误杀阅读和听书。
+  副作用：金币/福利任务、短剧直播推广、活动弹窗可能空白或打不开，属预期。
+  已缓存广告必须卸载重装番茄（只清缓存不够），先装模块再重装 App，
+  连开两次冷启动，并确认阅读、听书连续播放正常。
+author: "小明（原作者：奶思 · Egern adaptation: Egern Hub）"
+homepage: https://github.com/fmz200/wool_scripts
+icon: https://egern.pages.dev/assets/icons/fmz200/wool_scripts/Loon/plugin/split/partF/FanQieNovel.webp
+rules:
+  - domain:
+      match: "i-lq.snssdk.com"
+      policy: REJECT
+  - domain:
+      match: "is-lq.snssdk.com"
+      policy: REJECT
+  - domain:
+      match: "ug-sinfonlinea.bytedance.com"
+      policy: REJECT
+  - domain:
+      match: "dig.bdurl.net"
+      policy: REJECT
+  - domain:
+      match: "activity-ag.awemeughun.com"
+      policy: REJECT
+  - domain:
+      match: "mcs.snssdk.com"
+      policy: REJECT
+  - domain:
+      match: "tnc3-alisc1.snssdk.com"
+      policy: REJECT
+  - domain:
+      match: "security-lq.snssdk.com"
+      policy: REJECT
+  - domain:
+      match: "tnc3-aliec2.snssdk.com"
+      policy: REJECT
+  - domain:
+      match: "v6-novelapp.ixigua.com"
+      policy: REJECT
+  - domain:
+      match: "msync-im1-vip6-std.easemob.com"
+      policy: REJECT
+  - domain:
+      match: "apd-pcdnwxlogin.teg.tencent-cloud.net"
+      policy: REJECT
+  - domain:
+      match: "api.iegadp.qq.com"
+      policy: REJECT
+  - domain:
+      match: "zlink.ugsdk.cn"
+      policy: REJECT
+  - domain:
+      match: "mon.toutiaocloud.net"
+      policy: REJECT
+  - domain:
+      match: "mon.toutiaocloud.com"
+      policy: REJECT
+  - domain:
+      match: "lf-normal-gr-sourcecdn.bytegecko.com"
+      policy: REJECT
+  - domain:
+      match: "lf-webcast-gr-sourcecdn.bytegecko.com"
+      policy: REJECT
+  - domain:
+      match: "p3-developer.bytemaimg.com"
+      policy: REJECT
+  - domain:
+      match: "webcast-open.douyin.com"
+      policy: REJECT
+  - domain:
+      match: "p11-webcast-sign.douyinpic.com"
+      policy: REJECT
+  - domain:
+      match: "p3-webcast-sign.douyinpic.com"
+      policy: REJECT
+  - domain:
+      match: "log3-applog.fqnovel.com"
+      policy: REJECT
+  - domain:
+      match: "log5-applog.fqnovel.com"
+      policy: REJECT
+  - domain:
+      match: "rtlog3-applog.fqnovel.com"
+      policy: REJECT
+  - domain:
+      match: "rtlog5-applog.fqnovel.com"
+      policy: REJECT
+  - domain:
+      match: "mon11-misc-lq.fqnovel.com"
+      policy: REJECT
+  - domain:
+      match: "mon11-misc.fqnovel.com"
+      policy: REJECT
+  - domain:
+      match: "mon3-misc.fqnovel.com"
+      policy: REJECT
+  - domain:
+      match: "effect.snssdk.com"
+      policy: REJECT
+  - domain:
+      match: "i.snssdk.com"
+      policy: REJECT
+  - domain:
+      match: "is.snssdk.com"
+      policy: REJECT
+  - domain:
+      match: "security.snssdk.com"
+      policy: REJECT
+  - domain:
+      match: "vas.snssdk.com"
+      policy: REJECT
+  - domain:
+      match: "abtest3-misc.zijieapi.com"
+      policy: REJECT
+  - domain:
+      match: "ads3-normal.zijieapi.com"
+      policy: REJECT
+  - domain:
+      match: "ads5-normal.zijieapi.com"
+      policy: REJECT
+  - domain:
+      match: "feedback-c.zijieapi.com"
+      policy: REJECT
+  - domain:
+      match: "gecko3.zijieapi.com"
+      policy: REJECT
+  - domain:
+      match: "gecko5.zijieapi.com"
+      policy: REJECT
+  - domain:
+      match: "ma.zijieapi.com"
+      policy: REJECT
+  - domain:
+      match: "minigame3-normal.zijieapi.com"
+      policy: REJECT
+  - domain:
+      match: "minigame5-normal.zijieapi.com"
+      policy: REJECT
+  - domain:
+      match: "mssdk.zijieapi.com"
+      policy: REJECT
+  - domain:
+      match: "timon.zijieapi.com"
+      policy: REJECT
+  - domain:
+      match: "vcs.zijieapi.com"
+      policy: REJECT
+  - domain:
+      match: "ad.zijieapi.com"
+      policy: REJECT
+  - domain:
+      match: "ads3-normal-hl.zijieapi.com"
+      policy: REJECT
+  - domain:
+      match: "ads3-normal-lf.zijieapi.com"
+      policy: REJECT
+  - domain:
+      match: "ads3-normal-lq.zijieapi.com"
+      policy: REJECT
+  - domain:
+      match: "ads5-normal-hl.zijieapi.com"
+      policy: REJECT
+  - domain:
+      match: "ads5-normal-lf.zijieapi.com"
+      policy: REJECT
+  - domain:
+      match: "ads5-normal-lq.zijieapi.com"
+      policy: REJECT
+  - domain:
+      match: "p3-ad-sign.byteimg.com"
+      policy: REJECT
+  - domain:
+      match: "p6-ad-sign.byteimg.com"
+      policy: REJECT
+  - domain:
+      match: "p9-ad-sign.byteimg.com"
+      policy: REJECT
+  - domain:
+      match: "gurd.snssdk.com"
+      policy: REJECT
+  - domain_suffix:
+      match: "novelapp.ixigua.com"
+      policy: REJECT
+  - domain_suffix:
+      match: "default.ixigua.com"
+      policy: REJECT
+  - domain_suffix:
+      match: "byteorge.com"
+      policy: REJECT
+  - domain_suffix:
+      match: "pangolin-sdk-toutiao.com"
+      policy: REJECT
+  - domain_suffix:
+      match: "pangolin-sdk-toutiao1.com"
+      policy: REJECT
+  - domain_suffix:
+      match: "pangolin-sdk-toutiao-b.com"
+      policy: REJECT
+  - domain_suffix:
+      match: "pglstatp-toutiao.com"
+      policy: REJECT
+  - ip_cidr:
+      match: "49.71.37.101/32"
+      policy: REJECT
+      no_resolve: true
+  - ip_cidr:
+      match: "117.71.105.23/32"
+      policy: REJECT
+      no_resolve: true
+  - ip_cidr:
+      match: "218.94.207.205/32"
+      policy: REJECT
+      no_resolve: true
+  - ip_cidr:
+      match: "117.92.229.188/32"
+      policy: REJECT
+      no_resolve: true
+  - ip_cidr:
+      match: "101.36.166.16/32"
+      policy: REJECT
+      no_resolve: true
+  - ip_cidr:
+      match: "180.96.2.114/32"
+      policy: REJECT
+      no_resolve: true
+rewrites:
+  - match: '(?i:^https?:\/\/.+\.pangolin-sdk-toutiao\.com\/api\/ad\/union\/sdk\/(get_ads|stats|settings)\/)'
+    actions:
+      - respond:
+          status: 404
+          headers: {}
+          body: ''
+  - match: '(?i:^https?:\/\/.+\.pglstatp-toutiao\.com\/.+\/toutiao\.mp4)'
+    actions:
+      - respond:
+          status: 404
+          headers: {}
+          body: ''
+  - match: '(?i:^https?:\/\/.+\.(pglstatp-toutiao|pstatp)\.com\/(obj|img)\/(ad-app-package|ad)\/.+)'
+    actions:
+      - respond:
+          status: 404
+          headers: {}
+          body: ''
+  - match: '(?i:^https?:\/\/.+\.(pglstatp-toutiao|pstatp)\.com\/(obj|img)\/web\.business\.image\/.+)'
+    actions:
+      - respond:
+          status: 404
+          headers: {}
+          body: ''
+  - match: '(?i:^https?:\/\/.+\.(pglstatp-toutiao|pstatp)\.com\/obj\/ad-pattern\/renderer)'
+    actions:
+      - respond:
+          status: 404
+          headers: {}
+          body: ''
+  - match: '(?i:^https?:\/\/gurd\.snssdk\.com\/src\/server\/v3\/package)'
+    actions:
+      - respond:
+          status: 404
+          headers: {}
+          body: ''
+  - match: '(?i:^https?:\/\/.+\.byteimg.com\/tos-cn-i-1yzifmftcy\/(.+)-jpeg\.jpeg)'
+    actions:
+      - respond:
+          status: 404
+          headers: {}
+          body: ''
+  - match: '(?i:^https?:\/\/.+\.pstatp\.com\/obj\/mosaic-legacy\/.+\?from\=ad)'
+    actions:
+      - respond:
+          status: 404
+          headers: {}
+          body: ''
+  - match: '(?i:^https?:\/\/.+\.pstatp\.com\/bytecom\/resource\/track_log\/src\/.+)'
+    actions:
+      - respond:
+          status: 404
+          headers: {}
+          body: ''
+  - match: '(?i:^https?:\/\/.+\.snssdk\.com\/video\/play\/1\/toutiao\/.+\/mp4)'
+    actions:
+      - respond:
+          status: 404
+          headers: {}
+          body: ''
+  - match: '(?i:^https?:\/\/.+\.snssdk.com\/api\/ad\/.+)'
+    actions:
+      - respond:
+          status: 404
+          headers: {}
+          body: ''
+  - match: '(?i:^https?:\/\/.+\.byteimg\.com\/ad-app-package)'
+    actions:
+      - respond:
+          status: 404
+          headers: {}
+          body: ''
+  - match: '(?i:^https?:\/\/.+\.byteimg\.com\/web\.business\.image)'
+    actions:
+      - respond:
+          status: 404
+          headers: {}
+          body: ''
+mitm:
+  hostnames:
+    includes:
+      - '*.pangolin-sdk-toutiao.com'
+      - '*.pangolin-sdk-toutiao.*'
+      - '*.pstatp.com'
+      - '*.pstatp.com.*'
+      - '*.pglstatp-toutiao.com'
+      - '*.pglstatp-toutiao.com.*'
+      - 'gurd.snssdk.com'
+      - 'gurd.snssdk.com.*'
+      - 'i-lq.snssdk.com'
+      - 'i-lq.snssdk.com.*'
+      - '*default.ixigua.com'
+      - '*.snssdk.com'
+      - '*.byteimg.com'
+    excludes: []
