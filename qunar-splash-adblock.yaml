@@ -1,0 +1,91 @@
+name: 去哪儿去开屏
+description: >-
+  强力版（2027-01-01 公开规则）：去哪儿旅行开屏广告强力清除。
+  公开模块（fmz200/奶思、blackmatrix7、墨鱼去开屏）一致确认开屏接口：
+  homefront.qunar.com/front/splash/ad、client.qunar.com/pitcher-proxy?qrt=p_splashAd、
+  qde.qunar.com/preload 预拉；脚本本地回空 {}（不用 REJECT，避免回落缓存开屏），
+  第三方开屏聚合 SDK（穿山甲、快手、广点通、友盟、亦帆等）整域 REJECT。
+  不拦 qunar.com 核心域名，机票/酒店/火车票/订单不受影响。
+  已缓存开屏必须先装模块、再卸载重装去哪儿（只清缓存不够），连开两次冷启动验证。
+  需开屏蔽 QUIC，否则 MITM 脚本可能不触发。
+author: "小明（原作者：奶思 · 参考 blackmatrix7/墨鱼公开规则）"
+homepage: https://github.com/fmz200/wool_scripts
+scriptings:
+  - http_request:
+      name: "去哪儿去开屏"
+      script_url: https://cdn.jsdelivr.net/gh/LM-HK/egern-widgets@main/qunar-adblock.js
+      timeout: 10
+      match: ^https?:\/\/(homefront\.qunar\.com\/front\/splash\/ad|client\.qunar\.com\/pitcher-proxy\?(?:[^#]*&)?qrt=p_splashAd|qde\.qunar\.com\/preload)
+rules:
+  # 第三方开屏聚合 SDK（与万年历/票根强力版一致，全局域名）
+  - domain_suffix:
+      match: pangolin-sdk-toutiao.com
+      policy: REJECT
+  - domain_suffix:
+      match: pangolin-sdk-toutiao1.com
+      policy: REJECT
+  - domain_suffix:
+      match: pangolin-sdk-toutiao-b.com
+      policy: REJECT
+  - domain_suffix:
+      match: pglstatp-toutiao.com
+      policy: REJECT
+  - domain:
+      match: open.e.kuaishou.com
+      policy: REJECT
+  - domain_suffix:
+      match: adkwai.com
+      policy: REJECT
+  - domain_suffix:
+      match: gdtimg.com
+      policy: REJECT
+  - domain_suffix:
+      match: ugdtimg.com
+      policy: REJECT
+  - domain:
+      match: pgdt.gtimg.cn
+      policy: REJECT
+  - domain:
+      match: dsp.ads.umeng.com
+      policy: REJECT
+  - domain:
+      match: cnlogs.umeng.com
+      policy: REJECT
+  - domain:
+      match: utoken.umeng.com
+      policy: REJECT
+  - domain_suffix:
+      match: yfanads.com
+      policy: REJECT
+  - domain_suffix:
+      match: yfanads.cn
+      policy: REJECT
+  - domain_suffix:
+      match: shenshiads.com
+      policy: REJECT
+  - domain_suffix:
+      match: innoads.cn
+      policy: REJECT
+  - domain:
+      match: ssp.iytcdn.com
+      policy: REJECT
+  - domain:
+      match: hc-ssp.sm.cn
+      policy: REJECT
+  - domain:
+      match: mobads-pre-config.cdn.bcebos.com
+      policy: REJECT
+  - domain:
+      match: youku-dsp.youku.com
+      policy: REJECT
+  - domain:
+      match: gdt.qq.com
+      policy: REJECT
+  - domain:
+      match: e.qq.com
+      policy: REJECT
+mitm:
+  hostnames:
+    - homefront.qunar.com
+    - client.qunar.com
+    - qde.qunar.com

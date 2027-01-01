@@ -125,3 +125,7 @@ https://cdn.jsdelivr.net/gh/LM-HK/egern-widgets@main/fanqie-novel-adblock.yaml
 ## 票根去广告
 
 https://cdn.jsdelivr.net/gh/LM-HK/egern-widgets@main/piaogen-adblock.yaml
+
+## 去哪儿去开屏
+
+https://cdn.jsdelivr.net/gh/LM-HK/egern-widgets@main/qunar-splash-adblock.yaml
