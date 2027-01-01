@@ -1,12 +1,80 @@
 name: 腾讯体育去开屏
-description: 只去除腾讯体育开屏广告。抓包证实开屏不走可拦截的 HTTP 请求，sports.ssp.qq.com/app 返回常为空；iacc.qq.com 与 aikunapp.com 均已实测无效并移除。本模块目前仅保留 SSP 规则作辅助，不保证能去开屏。
-author: "小明（原作者：奶思）"
-homepage: https://github.com/fmz200/wool_scripts
+description: >-
+  强力版（2027-01-01 抓包510+公开规则）：开屏+视频播放前贴片一起清。
+  抓包实测开屏素材走广点通 pgdt.gtimg.cn 预拉缓存（启动即拉多张大图），
+  贴片广告走 lives.l.qq.com 等 *.l.qq.com 下发、omex.tc.qq.com 素材；
+  贴片接口脚本本地回空 {}（不用 REJECT，避免播放器等约8秒广告超时），
+  fairplay.l.qq.com 是 VIP 播放授权不拦；广点通素材域名、SSP、广告统计整域 REJECT。
+  已缓存开屏必须先装模块、再卸载重装腾讯体育（只清缓存不够），连开两次冷启动，
+  并确认视频能正常播放。需开屏蔽 QUIC，否则 MITM 脚本可能不触发。
+author: "小明（参考 Hey-sayiwanna 腾讯体育模块思路）"
+homepage: https://github.com/Hey-sayiwanna/TencentSports-Surge
+scriptings:
+  - http_request:
+      name: "腾讯体育去贴片"
+      script_url: https://cdn.jsdelivr.net/gh/LM-HK/egern-widgets@main/tencent-sports-adblock.js
+      timeout: 10
+      match: ^https?:\/\/(?!fairplay\.)[^\/]+\.l\.qq\.com\/
+  - http_request:
+      name: "腾讯体育去开屏SSP"
+      script_url: https://cdn.jsdelivr.net/gh/LM-HK/egern-widgets@main/tencent-sports-adblock.js
+      timeout: 10
+      match: ^https?:\/\/(sports\.ssp\.qq\.com\/app|playproxy\.video\.qq\.com\/monet\/)
 rules:
-  # 腾讯体育广告 SSP 开屏接口（抓包实测，返回常为空，保留作辅助）
-  - url_regex:
-      match: "^https?://sports\\.ssp\\.qq\\.com/app"
+  # 广点通开屏/信息流素材（抓包510实测 pgdt 多张大图预拉）
+  - domain:
+      match: pgdt.gtimg.cn
+      policy: REJECT
+  - domain:
+      match: pgdt.ugdtimg.com
+      policy: REJECT
+  - domain:
+      match: adsmind.gdtimg.com
+      policy: REJECT
+  - domain:
+      match: adsmind.ugdtimg.com
+      policy: REJECT
+  - domain:
+      match: qzs.gdtimg.com
+      policy: REJECT
+  - domain_suffix:
+      match: gdtimg.com
+      policy: REJECT
+  - domain_suffix:
+      match: ugdtimg.com
+      policy: REJECT
+  # SSP / 广告统计（抓包510）
+  - domain:
+      match: p.ssp.qq.com
+      policy: REJECT
+  - domain_suffix:
+      match: miaozhen.com
+      policy: REJECT
+  # 贴片素材 CDN（抓包510 omex mp4；若正片受影响先放行这条）
+  - domain:
+      match: omex.tc.qq.com
+      policy: REJECT
+  - domain:
+      match: omexts.tc.qq.com
+      policy: REJECT
+  # 埋点/日志（抓包510）
+  - domain:
+      match: h.trace.qq.com
+      policy: REJECT
+  - domain:
+      match: galileotelemetry.tencent.com
+      policy: REJECT
+  - domain:
+      match: rmonitor.qq.com
+      policy: REJECT
+  - domain:
+      match: dp3.qq.com
+      policy: REJECT
+  - domain:
+      match: szmg.qq.com
       policy: REJECT
 mitm:
   hostnames:
+    - "*.l.qq.com"
     - sports.ssp.qq.com
+    - playproxy.video.qq.com
