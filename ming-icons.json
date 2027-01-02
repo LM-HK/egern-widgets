@@ -1,6 +1,6 @@
 {
   "name": "Ming Icons",
-  "description": "Jennie Icons + mini icons + ginibond 合并，另加久事体育、美团、小黄鸭、吹雪云、万年历与智慧苏州、票根、去哪儿旅行。",
+  "description": "Jennie Icons + mini icons + ginibond 合并，另加久事体育、美团、小黄鸭、吹雪云、万年历与智慧苏州、票根、去哪儿旅行、腾讯视频。",
   "icons": [
     {
       "name": "Amazon",
@@ -1221,6 +1221,14 @@
     {
       "name": "Qunar",
       "url": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/a1/67/72/a167724f-9cc7-8dc6-974f-0f78741077bf/AppIcon-0-0-1x_U007epad-0-1-85-220.png/512x512bb.jpg"
+    },
+    {
+      "name": "腾讯视频",
+      "url": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/99/5f/f2/995ff246-d5a4-25a1-6187-c6487b866dec/AppIcon-0-0-1x_U007epad-0-1-0-0-sRGB-85-220.png/512x512bb.jpg"
+    },
+    {
+      "name": "Tencent Video",
+      "url": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/99/5f/f2/995ff246-d5a4-25a1-6187-c6487b866dec/AppIcon-0-0-1x_U007epad-0-1-0-0-sRGB-85-220.png/512x512bb.jpg"
     }
   ]
 }

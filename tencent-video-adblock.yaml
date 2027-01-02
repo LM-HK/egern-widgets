@@ -1,0 +1,117 @@
+name: 腾讯视频去广告
+description: >-
+  强力版（2027-01-02 公开规则，参照腾讯体育强力版，未抓包）：开屏+视频播放前贴片一起清。
+  贴片广告走 lives.l.qq.com 等 *.l.qq.com 下发、omex.tc.qq.com 素材，脚本本地回空 {}
+  （不用 REJECT，避免播放器等约8秒广告超时），fairplay.l.qq.com 是 VIP 播放授权不拦；
+  开屏/信息流素材走广点通 pgdt.gtimg.cn、gdtimg/ugdtimg 预拉缓存，整域 REJECT；
+  腾讯视频专有广告域名 ad/adstats.tencentvideo.com、info4/info6/sdkconfig.video.qq.com 一并 REJECT。
+  不拦 vv.video.qq.com/getvinfo 正片信息、不拦 i.video.qq.com 与 config.ab.qq.com
+  （核心接口与广告混走，公开强力模块靠二进制脚本清字段，纯域名拦会断连/闪退）。
+  已缓存开屏必须先装模块、再卸载重装腾讯视频（只清缓存不够），连开两次冷启动，
+  并确认视频能正常播放、登录/会员正常。需开屏蔽 QUIC，否则 MITM 脚本可能不触发。
+author: "小明（参考 Hey-sayiwanna 腾讯视频/腾讯体育模块思路，未复制其脚本）"
+homepage: https://github.com/Hey-sayiwanna/Surge-Modules
+icon: https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/99/5f/f2/995ff246-d5a4-25a1-6187-c6487b866dec/AppIcon-0-0-1x_U007epad-0-1-0-0-sRGB-85-220.png/512x512bb.jpg
+scriptings:
+  - http_request:
+      name: "腾讯视频去贴片"
+      script_url: https://cdn.jsdelivr.net/gh/LM-HK/egern-widgets@main/tencent-video-adblock.js
+      timeout: 10
+      match: ^https?:\/\/(?!fairplay\.)[^\/]+\.l\.qq\.com\/
+  - http_request:
+      name: "腾讯视频去变现与vmind广告"
+      script_url: https://cdn.jsdelivr.net/gh/LM-HK/egern-widgets@main/tencent-video-adblock.js
+      timeout: 10
+      match: ^https?:\/\/(playproxy\.video\.qq\.com\/monet\/|vv\.video\.qq\.com\/(diff|get)vmind)
+rules:
+  # 广点通开屏/信息流素材（与腾讯体育强力版一致）
+  - domain:
+      match: pgdt.gtimg.cn
+      policy: REJECT
+  - domain:
+      match: pgdt.ugdtimg.com
+      policy: REJECT
+  - domain:
+      match: adsmind.gdtimg.com
+      policy: REJECT
+  - domain:
+      match: adsmind.ugdtimg.com
+      policy: REJECT
+  - domain:
+      match: qzs.gdtimg.com
+      policy: REJECT
+  - domain_suffix:
+      match: gdtimg.com
+      policy: REJECT
+  - domain_suffix:
+      match: ugdtimg.com
+      policy: REJECT
+  - domain_suffix:
+      match: gdt.qq.com
+      policy: REJECT
+  - domain:
+      match: sdk.e.qq.com
+      policy: REJECT
+  - domain:
+      match: tangram.e.qq.com
+      policy: REJECT
+  - domain:
+      match: splashqqlive.gtimg.com
+      policy: REJECT
+  # 腾讯视频专有广告域名（公开规则一致：gys619/可莉/奶思腾讯广告）
+  - domain:
+      match: ad.tencentvideo.com
+      policy: REJECT
+  - domain:
+      match: adstats.tencentvideo.com
+      policy: REJECT
+  - domain:
+      match: info4.video.qq.com
+      policy: REJECT
+  - domain:
+      match: info6.video.qq.com
+      policy: REJECT
+  - domain:
+      match: sdkconfig.video.qq.com
+      policy: REJECT
+  - domain:
+      match: ios.video.mpush.qq.com
+      policy: REJECT
+  # SSP / 广告统计
+  - domain:
+      match: p.ssp.qq.com
+      policy: REJECT
+  - domain_suffix:
+      match: miaozhen.com
+      policy: REJECT
+  # 贴片素材 CDN（腾讯体育抓包 omex mp4；若正片受影响先放行这两条）
+  - domain:
+      match: omex.tc.qq.com
+      policy: REJECT
+  - domain:
+      match: omexts.tc.qq.com
+      policy: REJECT
+  # 埋点/日志（与腾讯体育强力版一致 + beacon）
+  - domain:
+      match: otheve.beacon.qq.com
+      policy: REJECT
+  - domain:
+      match: h.trace.qq.com
+      policy: REJECT
+  - domain:
+      match: galileotelemetry.tencent.com
+      policy: REJECT
+  - domain:
+      match: rmonitor.qq.com
+      policy: REJECT
+  - domain:
+      match: dp3.qq.com
+      policy: REJECT
+  - domain:
+      match: szmg.qq.com
+      policy: REJECT
+mitm:
+  hostnames:
+    - "*.l.qq.com"
+    - playproxy.video.qq.com
+    - vv.video.qq.com
