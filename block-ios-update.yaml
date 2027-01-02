@@ -1,0 +1,89 @@
+name: 屏蔽iOS系统更新
+description: >-
+  路径级MITM版v5（2027-01-02主人定版：既屏蔽更新又不影响运营商/AI）：不再整域拦 gdmf/mesu/appldnld/updates，
+  改按路径+请求体精准拦更新、放行其他服务。
+  ①更新检查目录 gdmf/gdmf-ados：/v2/assets 同路径既查更新也查Siri/AI资产，
+  靠脚本读请求体 AssetType 区分——SoftwareUpdate类回403，
+  UAF.Siri/IF/LinguisticData等AI资产原样放行；/v2/pmv更新清单直接拦。
+  ②旧目录 mesu：只拦路径含 com_apple_MobileAsset_SoftwareUpdate/
+  OTARescueAsset 的更新目录XML，其他MobileAsset（语音/听写等）放行。
+  ③OTA下载 appldnld/updates/updates-http：只拦路径含
+  com_apple_MobileAsset_SoftwareUpdate/OTARescueAsset 的更新包，
+  carrierbundles/*.ipcc运营商设置与AI资产zip放行。
+  ④xp/gg/ns.itunes/sw四条/xp-cdn及xp/gg旁路仍整域REJECT（无其他服务；
+  gdmf整域与旁路已撤，改脚本精准拦）。
+  需要MITM证书（松鼠已装CA才触发；http明文路径不需解密也可见）。
+  风险如实说：Apple系统服务可能证书固定/不信任用户CA，若MITM不触发，
+  脚本拦不住gdmf检查（退回平衡版v4整域gdmf）；若MITM握手失败，
+  可能连带AI资产也下不来，异常立刻关模块。未抓包实测，装后必须验证：
+  设置→通用→软件更新手动检查应查不到新版；同时确认AI/Siri模型、
+  听写、运营商设置更新不受影响。已下载更新包/红点要手动删+关自动更新；
+  只在松鼠VPN开着时生效。故意不拦 gs.apple.com（激活/TSS）与
+  ocsp.apple.com（证书验证）；gsra.apple.com路径未知、怕误伤AI组件未拦。
+author: "小明（参考 Tartarus2014 / ConnersHua Block Update，未复制脚本）"
+homepage: https://github.com/Tartarus2014/Loon-Script
+icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Apple.png
+scriptings:
+  # gdmf/gdmf-ados 更新检查：读请求体 AssetType，更新类拦、AI类放行
+  - http_request:
+      name: "屏蔽iOS更新检查目录"
+      script_url: https://cdn.jsdelivr.net/gh/LM-HK/egern-widgets@bc306b3b35811caf37df9e594e0c9f4e4d9c9eea/block-ios-update.js
+      timeout: 10
+      body_required: true
+      binary_body: true
+      max_size: 262144
+      match: ^https://gdmf(-ados)?\.apple\.com/v2/(assets|pmv)(\?.*)?$
+rules:
+  # 旧更新目录 mesu：只拦更新类 MobileAsset 路径，其他资产放行
+  - url_regex:
+      match: ^https?://mesu\.apple\.com/.*com_apple_MobileAsset_(SoftwareUpdate|OTARescueAsset)
+      policy: REJECT
+  # OTA下载通道：只拦更新包路径，运营商 carrierbundles/*.ipcc 与 AI 资产放行
+  - url_regex:
+      match: ^https?://(appldnld\.apple\.com|updates(-http)?\.cdn-apple\.com)/.*com_apple_MobileAsset_(SoftwareUpdate|OTARescueAsset)/
+      policy: REJECT
+  # 以下无其他服务的更新主机，整域REJECT（同平衡版v4保留项，撤gdmf整域+旁路）
+  - domain:
+      match: xp.apple.com
+      policy: REJECT
+  - domain:
+      match: gg.apple.com
+      policy: REJECT
+  - domain:
+      match: swscan.apple.com
+      policy: REJECT
+  - domain:
+      match: swdist.apple.com
+      policy: REJECT
+  - domain:
+      match: swcdn.apple.com
+      policy: REJECT
+  - domain:
+      match: swdownload.apple.com
+      policy: REJECT
+  - domain:
+      match: xp.apple.com.akadns.net
+      policy: REJECT
+  - domain:
+      match: xp.g.aaplimg.com
+      policy: REJECT
+  - domain:
+      match: gg.apple.com.akadns.net
+      policy: REJECT
+  - domain:
+      match: gg.g.aaplimg.com
+      policy: REJECT
+  - domain:
+      match: ns.itunes.apple.com
+      policy: REJECT
+  - domain:
+      match: xp-cdn.apple.com
+      policy: REJECT
+mitm:
+  hostnames:
+    - gdmf.apple.com
+    - gdmf-ados.apple.com
+    - mesu.apple.com
+    - appldnld.apple.com
+    - updates.cdn-apple.com
+    - updates-http.cdn-apple.com
