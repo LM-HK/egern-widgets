@@ -15,12 +15,12 @@ icon: https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/99/5f/f2/995ff246-d5
 scriptings:
   - http_request:
       name: "腾讯视频去贴片"
-      script_url: https://cdn.jsdelivr.net/gh/LM-HK/egern-widgets@main/tencent-video-adblock.js
+      script_url: https://cdn.jsdelivr.net/gh/LM-HK/egern-widgets@fd203de8df7f2e40ff9151dfe6539282c16f4829/tencent-video-adblock.js
       timeout: 10
       match: ^https?:\/\/(?!fairplay\.)[^\/]+\.l\.qq\.com\/
   - http_request:
       name: "腾讯视频去变现与vmind广告"
-      script_url: https://cdn.jsdelivr.net/gh/LM-HK/egern-widgets@main/tencent-video-adblock.js
+      script_url: https://cdn.jsdelivr.net/gh/LM-HK/egern-widgets@fd203de8df7f2e40ff9151dfe6539282c16f4829/tencent-video-adblock.js
       timeout: 10
       match: ^https?:\/\/(playproxy\.video\.qq\.com\/monet\/|vv\.video\.qq\.com\/(diff|get)vmind)
 rules:
