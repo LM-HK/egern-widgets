@@ -1,15 +1,19 @@
 name: 腾讯视频去广告
 description: >-
-  强力版v2（2027-01-02 抓包513补强）：开屏+视频播放前贴片一起清。
-  贴片广告走 lives.l.qq.com 等 *.l.qq.com 下发、omex.tc.qq.com 素材，脚本本地回空 {}
-  （不用 REJECT，避免播放器等约8秒广告超时），fairplay.l.qq.com 是 VIP 播放授权不拦；
-  开屏/信息流素材走广点通 pgdt.gtimg.cn、gdtimg/ugdtimg 预拉缓存，整域 REJECT；
-  腾讯视频专有广告域名 ad/adstats.tencentvideo.com、info4/info6/sdkconfig.video.qq.com 一并 REJECT。
-  不拦 vv.video.qq.com/getvinfo 正片信息、不拦 i.video.qq.com 与 config.ab.qq.com
-  （核心接口与广告混走，公开强力模块靠二进制脚本清字段，纯域名拦会断连/闪退）。
-  已缓存开屏必须先装模块、再卸载重装腾讯视频（只清缓存不够），连开两次冷启动，
-  并确认视频能正常播放、登录/会员正常。需开屏蔽 QUIC，否则 MITM 脚本可能不触发。
-author: "小明（参考 Hey-sayiwanna 腾讯视频/腾讯体育模块思路，未复制其脚本）"
+  强力版v3（2027-01-02，v2重装仍出京东外卖开屏后启用强力档）：
+  开屏+视频播放前贴片一起清。v2只拦 pgdt/gdtimg/myqcloud路径，漏了开屏排期与素材旁路：
+  iacc.rec/iacc.stgw/tacc/accvideo.wns/disp-qryapi 私有调度长连接整域 REJECT，
+  amsweb 素材桶整域 REJECT（v2仅路径），wa/ugd.gtimg.com、tanx/reachmax 第三方开屏 REJECT，
+  shiply-cdn 的 app_cold_launch_home_splash_/ams_immediate_wns/ 与 ossgw.alicdn creatives-assets/
+  按路径 REJECT（需 MITM 才能看到路径，已加主机名）。
+  rdelivery.qq.com 是 sdkconfig 配置通道（公开强力模块靠脚本改 tab_gray，不是整域拦），
+  v3只对 /v1/sdkconfig/get 脚本回空 {}，不整域 REJECT；iacc.qq.com 是开屏/贴片 JCE 信封，
+  也不整域拦（整域档在文件末尾注释，未实测、闪退/启动卡死风险，v3仍出开屏再议）。
+  贴片走 *.l.qq.com 脚本回空 {}，fairplay.l.qq.com VIP授权不拦；
+  不拦 vv.video.qq.com/getvinfo 正片、不拦 i.video.qq.com 与 config.ab.qq.com 核心接口。
+  必须先更新模块、再卸载重装腾讯视频，连开两次冷启动验证开屏/贴片/正片/登录/会员。
+  需开屏蔽 QUIC。异常回滚：先关本模块或退回 v2 固定版，不要更新全部资源。
+author: "小明（参考 Hey-sayiwanna / your98k 腾讯视频模块思路与域名清单，未复制其脚本）"
 homepage: https://github.com/Hey-sayiwanna/Surge-Modules
 icon: https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/99/5f/f2/995ff246-d5a4-25a1-6187-c6487b866dec/AppIcon-0-0-1x_U007epad-0-1-0-0-sRGB-85-220.png/512x512bb.jpg
 scriptings:
@@ -23,6 +27,11 @@ scriptings:
       script_url: https://cdn.jsdelivr.net/gh/LM-HK/egern-widgets@fd203de8df7f2e40ff9151dfe6539282c16f4829/tencent-video-adblock.js
       timeout: 10
       match: ^https?:\/\/(playproxy\.video\.qq\.com\/monet\/|vv\.video\.qq\.com\/(diff|get)vmind)
+  - http_request:
+      name: "腾讯视频去rdelivery广告配置"
+      script_url: https://cdn.jsdelivr.net/gh/LM-HK/egern-widgets@fd203de8df7f2e40ff9151dfe6539282c16f4829/tencent-video-adblock.js
+      timeout: 10
+      match: ^https:\/\/rdelivery\.qq\.com\/v1\/sdkconfig\/get(\?.*)?$
 rules:
   # 广点通开屏/信息流素材（与腾讯体育强力版一致）
   - domain:
@@ -111,23 +120,76 @@ rules:
       match: szmg.qq.com
       policy: REJECT
 
-  # v2 抓包513新增：美团广告曝光、腾讯自有开屏/激励广告素材桶（路径限定，不拦整个 myqcloud）
+  # v2 抓包513新增：美团广告曝光
   - domain:
       match: impdsp.meituan.com
       policy: REJECT
-  - url_regex:
-      match: ^https?://amsweb-cdn-gz-1258344696\.file\.myqcloud\.com/(video/splash|ad_client)/
+
+  # ===== v3 强力档（2027-01-02 启用）=====
+  # 私有调度/长连接旁路（公开强力模块 your98k v2.2.0 同款 REJECT 清单，未复制其脚本）：
+  # 开屏排期不只走 pgdt 素材，还走 iacc 私有通道预拉，v2 没拦这条所以重装后又喂回京东开屏
+  - domain:
+      match: iacc.rec.qq.com
       policy: REJECT
-  # v2 可选强力档（默认注释，原因见报告）：rdelivery/iacc 疑似广告配置与投放，
-  # 但与启动配置混走，整域拦有闪退/断连风险，未实测不要启用
-  # - domain_suffix:
+  - domain:
+      match: iacc.stgw.qq.com
+      policy: REJECT
+  - domain:
+      match: tacc.video.qq.com
+      policy: REJECT
+  - domain:
+      match: accvideo.wns.qq.com
+      policy: REJECT
+  - domain:
+      match: v6-accvideo.wns.qq.com
+      policy: REJECT
+  - domain:
+      match: disp-qryapi.3g.qq.com
+      policy: REJECT
+  # AMS 素材桶整域（v2 只拦 /video/splash|ad_client/ 路径，素材换路径就漏；公开强力版整域拦）
+  - domain:
+      match: amsweb-cdn-gz-1258344696.file.myqcloud.com
+      policy: REJECT
+  # 广点通互动开屏素材镜像（v2 只有 pgdt.gtimg.cn + gdtimg/ugdtimg 后缀）
+  - domain:
+      match: wa.gtimg.com
+      policy: REJECT
+  - domain:
+      match: ugd.gtimg.com
+      policy: REJECT
+  # 第三方开屏素材/监测（阿里 tanx、reachmax，公开强力版同款）
+  - domain_suffix:
+      match: tanx.com
+      policy: REJECT
+  - domain_suffix:
+      match: reachmax.cn
+      policy: REJECT
+  # 冷启动开屏素材预拉路径（shiply-cdn reshub/qqvideo/app_cold_launch_home_splash_ 与
+  # ams_immediate_wns/，ossgw creatives-assets/）：路径限定，不拦整个 CDN；
+  # HTTPS 下要看到路径必须 MITM，下方 mitm 已加这三个主机名
+  - url_regex:
+      match: ^https?://video-(mobile-tech|public)-1258344701\.shiply-cdn\.qq\.com/reshub/qqvideo/(app_cold_launch_home_splash_|ams_immediate_wns/)
+      policy: REJECT
+  - url_regex:
+      match: ^https?://ossgw\.alicdn\.com/creatives-assets/
+      policy: REJECT
+  # rdelivery/iacc 整域档（默认注释，未实测不要直接启用）：
+  # rdelivery.qq.com 是 sdkconfig 配置通道、iacc.qq.com 是开屏/贴片/青少年/QAD 的 JCE 信封，
+  # 公开强力模块都是 MITM 脚本改字段（rdelivery 改 tab_gray、iacc 清开屏帧），不是整域 REJECT；
+  # 整域拦可能启动卡死/反复重试/闪退（票根强力版教训）。v3 已用脚本回空 rdelivery sdkconfig、
+  # REJECT iacc.rec/stgw 旁路；若 v3 重装连开两次仍出开屏，再单独试下面两条并留 v2 回滚。
+  # - domain:
   #     match: rdelivery.qq.com
   #     policy: REJECT
   # - domain:
-  #     match: iacc.rec.qq.com
+  #     match: iacc.qq.com
   #     policy: REJECT
 mitm:
   hostnames:
     - "*.l.qq.com"
     - playproxy.video.qq.com
     - vv.video.qq.com
+    - rdelivery.qq.com
+    - ossgw.alicdn.com
+    - video-mobile-tech-1258344701.shiply-cdn.qq.com
+    - video-public-1258344701.shiply-cdn.qq.com
