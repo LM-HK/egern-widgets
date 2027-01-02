@@ -1,37 +1,52 @@
 name: 腾讯视频去广告
 description: >-
-  强力版v3（2027-01-02，v2重装仍出京东外卖开屏后启用强力档）：
-  开屏+视频播放前贴片一起清。v2只拦 pgdt/gdtimg/myqcloud路径，漏了开屏排期与素材旁路：
-  iacc.rec/iacc.stgw/tacc/accvideo.wns/disp-qryapi 私有调度长连接整域 REJECT，
-  amsweb 素材桶整域 REJECT（v2仅路径），wa/ugd.gtimg.com、tanx/reachmax 第三方开屏 REJECT，
-  shiply-cdn 的 app_cold_launch_home_splash_/ams_immediate_wns/ 与 ossgw.alicdn creatives-assets/
-  按路径 REJECT（需 MITM 才能看到路径，已加主机名）。
-  rdelivery.qq.com 是 sdkconfig 配置通道（公开强力模块靠脚本改 tab_gray，不是整域拦），
-  v3只对 /v1/sdkconfig/get 脚本回空 {}，不整域 REJECT；iacc.qq.com 是开屏/贴片 JCE 信封，
-  也不整域拦（整域档在文件末尾注释，未实测、闪退/启动卡死风险，v3仍出开屏再议）。
-  贴片走 *.l.qq.com 脚本回空 {}，fairplay.l.qq.com VIP授权不拦；
-  不拦 vv.video.qq.com/getvinfo 正片、不拦 i.video.qq.com 与 config.ab.qq.com 核心接口。
-  必须先更新模块、再卸载重装腾讯视频，连开两次冷启动验证开屏/贴片/正片/登录/会员。
-  需开屏蔽 QUIC。异常回滚：先关本模块或退回 v2 固定版，不要更新全部资源。
+  最强版v4（2027-01-02 抓包515后修订）：开屏时有时无、个人中心顶部广告一直有。
+  抓包515实测：i.video.qq.com 路径只有 "/"，GetPersonalCenterAdDataJ 等广告函数名只在
+  二进制请求体里，旧版按URL路径匹配永远不触发——本版脚本改为读请求体
+  （body_required+binary_body）命中广告专用函数才回空{}，核心函数原体放行。
+  另加 vip.video.qq.com 的 vip_ad_promotion 接口脚本回空（抓包515共12条）。
+  rdelivery.qq.com 与 iacc.qq.com 整域REJECT试用档保留（抓包515分别19/22条，
+  开屏素材靠 pgdt 预拉缓存、排期走 iacc/rdelivery；整域拦可能启动卡死/闪退，
+  异常立刻关模块或退回v3固定版5a43f6c4，注释掉两条即退v3强度）。
+  裸IP 119.29.29.98 抓包证实是HTTPDNS（/d），不要启用ip_cidr档。
+  先更新模块、再卸载重装腾讯视频，连开三次冷启动看开屏、个人中心连进两次看顶部广告，
+  播视频确认贴片消失、正片/登录/会员/观看历史正常。需开屏蔽QUIC。
+  不拦 getvinfo 正片、不整域拦 i.video.qq.com 与 config.ab.qq.com。
+  不要更新全部资源（花云阅后即焚），只更新腾讯视频这一个模块。
 author: "小明（参考 Hey-sayiwanna / your98k 腾讯视频模块思路与域名清单，未复制其脚本）"
 homepage: https://github.com/Hey-sayiwanna/Surge-Modules
 icon: https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/99/5f/f2/995ff246-d5a4-25a1-6187-c6487b866dec/AppIcon-0-0-1x_U007epad-0-1-0-0-sRGB-85-220.png/512x512bb.jpg
 scriptings:
   - http_request:
       name: "腾讯视频去贴片"
-      script_url: https://cdn.jsdelivr.net/gh/LM-HK/egern-widgets@fd203de8df7f2e40ff9151dfe6539282c16f4829/tencent-video-adblock.js
+      script_url: https://cdn.jsdelivr.net/gh/LM-HK/egern-widgets@f182fd48a2b5050a66243f57784a483c9174ed7a/tencent-video-adblock.js
       timeout: 10
       match: ^https?:\/\/(?!fairplay\.)[^\/]+\.l\.qq\.com\/
   - http_request:
       name: "腾讯视频去变现与vmind广告"
-      script_url: https://cdn.jsdelivr.net/gh/LM-HK/egern-widgets@fd203de8df7f2e40ff9151dfe6539282c16f4829/tencent-video-adblock.js
+      script_url: https://cdn.jsdelivr.net/gh/LM-HK/egern-widgets@f182fd48a2b5050a66243f57784a483c9174ed7a/tencent-video-adblock.js
       timeout: 10
       match: ^https?:\/\/(playproxy\.video\.qq\.com\/monet\/|vv\.video\.qq\.com\/(diff|get)vmind)
   - http_request:
       name: "腾讯视频去rdelivery广告配置"
-      script_url: https://cdn.jsdelivr.net/gh/LM-HK/egern-widgets@fd203de8df7f2e40ff9151dfe6539282c16f4829/tencent-video-adblock.js
+      script_url: https://cdn.jsdelivr.net/gh/LM-HK/egern-widgets@f182fd48a2b5050a66243f57784a483c9174ed7a/tencent-video-adblock.js
       timeout: 10
       match: ^https:\/\/rdelivery\.qq\.com\/v1\/sdkconfig\/get(\?.*)?$
+  # 抓包515：函数名只在二进制请求体，URL路径只有"/"，必须读体判断
+  - http_request:
+      name: "腾讯视频去个人中心与信息流广告接口"
+      script_url: https://cdn.jsdelivr.net/gh/LM-HK/egern-widgets@f182fd48a2b5050a66243f57784a483c9174ed7a/tencent-video-adblock.js
+      timeout: 10
+      body_required: true
+      binary_body: true
+      max_size: 262144
+      match: ^https?:\/\/(i|pbaccess|tpbaccess)\.video\.qq\.com\/
+  # 抓包515新增：vip_ad_promotion 会员广告推广（Access/LimitWrite共12条）
+  - http_request:
+      name: "腾讯视频去会员广告推广"
+      script_url: https://cdn.jsdelivr.net/gh/LM-HK/egern-widgets@f182fd48a2b5050a66243f57784a483c9174ed7a/tencent-video-adblock.js
+      timeout: 10
+      match: ^https?:\/\/vip\.video\.qq\.com\/rpc\/trpc\.vip_ad_promotion\.
 rules:
   # 广点通开屏/信息流素材（与腾讯体育强力版一致）
   - domain:
@@ -173,23 +188,70 @@ rules:
   - url_regex:
       match: ^https?://ossgw\.alicdn\.com/creatives-assets/
       policy: REJECT
-  # rdelivery/iacc 整域档（默认注释，未实测不要直接启用）：
-  # rdelivery.qq.com 是 sdkconfig 配置通道、iacc.qq.com 是开屏/贴片/青少年/QAD 的 JCE 信封，
-  # 公开强力模块都是 MITM 脚本改字段（rdelivery 改 tab_gray、iacc 清开屏帧），不是整域 REJECT；
-  # 整域拦可能启动卡死/反复重试/闪退（票根强力版教训）。v3 已用脚本回空 rdelivery sdkconfig、
-  # REJECT iacc.rec/stgw 旁路；若 v3 重装连开两次仍出开屏，再单独试下面两条并留 v2 回滚。
-  # - domain:
-  #     match: rdelivery.qq.com
+  # ===== v4 最强试用档（2027-01-02 启用；注释掉下面两条即退回v3强度）=====
+  # rdelivery.qq.com：sdkconfig配置通道，v3只脚本回空 /v1/sdkconfig/get；
+  # iacc.qq.com：开屏/贴片/暂停/青少年/QAD的JCE信封，v3只拦iacc.rec/stgw旁路。
+  # 公开强力模块（Hey/your98k）都是MITM二进制脚本改字段不清整域；整域REJECT是纯规则版
+  # 最后手段，可能启动卡死/反复重试/闪退/播放提示异常。异常先关本模块，再退v3固定版。
+  - domain:
+      match: rdelivery.qq.com
+      policy: REJECT
+  - domain:
+      match: iacc.qq.com
+      policy: REJECT
+  # v4补：腾讯广告/统计旁路（公开清单FuckADS同款，未抓包实测）
+  - domain:
+      match: x.adnet.qq.com
+      policy: REJECT
+  - domain:
+      match: ads.privacy.qq.com
+      policy: REJECT
+  - domain:
+      match: mdevstat.qqlive.qq.com
+      policy: REJECT
+  - domain:
+      match: huatuocode.huatuo.qq.com
+      policy: REJECT
+  - domain_suffix:
+      match: wxsnsad.tc.qq.com
+      policy: REJECT
+  # 抓包515新增：变现资源模型/第三方SDK/遥测旁路
+  - domain:
+      match: tvmsr.gtimg.com
+      policy: REJECT
+  - domain:
+      match: is.snssdk.com
+      policy: REJECT
+  - domain:
+      match: dig.bdurl.net
+      policy: REJECT
+  - domain:
+      match: aegis.qq.com
+      policy: REJECT
+  - domain:
+      match: trace.inlong.qq.com
+      policy: REJECT
+  # 裸IP旁路（公开强力版your98k清单）默认注释：无域名直连IP，Egern的ip_cidr会连正常
+  # HTTPDNS/调度一起误伤的概率高，未抓包证实主人这台走裸IP前不启用。
+  # - ip_cidr:
+  #     match: 119.29.29.98/32（抓包515证实HTTPDNS /d，不要启用）
   #     policy: REJECT
-  # - domain:
-  #     match: iacc.qq.com
+  # - ip_cidr:
+  #     match: 113.108.28.233/32
+  #     policy: REJECT
+  # - ip_cidr:
+  #     match: 61.181.203.226/32
   #     policy: REJECT
 mitm:
   hostnames:
     - "*.l.qq.com"
     - playproxy.video.qq.com
     - vv.video.qq.com
+    - i.video.qq.com
+    - pbaccess.video.qq.com
+    - tpbaccess.video.qq.com
     - rdelivery.qq.com
+    - vip.video.qq.com
     - ossgw.alicdn.com
     - video-mobile-tech-1258344701.shiply-cdn.qq.com
     - video-public-1258344701.shiply-cdn.qq.com
