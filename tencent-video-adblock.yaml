@@ -1,6 +1,6 @@
 name: 腾讯视频去广告
 description: >-
-  强力版（2027-01-02 公开规则，参照腾讯体育强力版，未抓包）：开屏+视频播放前贴片一起清。
+  强力版v2（2027-01-02 抓包513补强）：开屏+视频播放前贴片一起清。
   贴片广告走 lives.l.qq.com 等 *.l.qq.com 下发、omex.tc.qq.com 素材，脚本本地回空 {}
   （不用 REJECT，避免播放器等约8秒广告超时），fairplay.l.qq.com 是 VIP 播放授权不拦；
   开屏/信息流素材走广点通 pgdt.gtimg.cn、gdtimg/ugdtimg 预拉缓存，整域 REJECT；
@@ -110,6 +110,22 @@ rules:
   - domain:
       match: szmg.qq.com
       policy: REJECT
+
+  # v2 抓包513新增：美团广告曝光、腾讯自有开屏/激励广告素材桶（路径限定，不拦整个 myqcloud）
+  - domain:
+      match: impdsp.meituan.com
+      policy: REJECT
+  - url_regex:
+      match: ^https?://amsweb-cdn-gz-1258344696\.file\.myqcloud\.com/(video/splash|ad_client)/
+      policy: REJECT
+  # v2 可选强力档（默认注释，原因见报告）：rdelivery/iacc 疑似广告配置与投放，
+  # 但与启动配置混走，整域拦有闪退/断连风险，未实测不要启用
+  # - domain_suffix:
+  #     match: rdelivery.qq.com
+  #     policy: REJECT
+  # - domain:
+  #     match: iacc.rec.qq.com
+  #     policy: REJECT
 mitm:
   hostnames:
     - "*.l.qq.com"
