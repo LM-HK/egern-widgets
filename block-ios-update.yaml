@@ -1,51 +1,32 @@
 name: 屏蔽iOS系统更新
-description: 屏蔽系统更新检查和下载，不影响运营商与AI。
-author: "小明（参考 Tartarus2014 / ConnersHua Block Update，未复制脚本）"
+description: >-
+  精简稳妥版 v6（2027-01-02：优先保证屏蔽绝不失效，同时尽量少碰其他苹果服务）：
+  ① 核心铁闸 gdmf / gdmf-ados / gg（含旁路）整域 REJECT——不依赖 MITM 与 JS 脚本，
+  彻底避免因证书固定、握手失败或请求体压缩导致屏蔽失效。
+  ② mesu.apple.com 仅按路径拦截 SoftwareUpdate / OTARescueAsset 更新目录 XML，
+  放行其他 MobileAsset（语音、听写等）；MITM 仅保留 mesu.apple.com 这 1 个域名。
+  ③ appldnld / updates / updates-http 仅按路径拦截更新包（http 明文无需 MITM），
+  不进 mitm.hostnames，放行运营商 .ipcc 与其他资产下载。
+  ④ 移除非纯更新域名 xp / ns.itunes 以及 macOS 专用的 sw* 四条。
+  故意放行 gs.apple.com（激活/TSS）与 ocsp.apple.com（证书校验）。
+  唯一权衡：gdmf 整域拦截期间，如需重新下载全新 Siri/AI 大模型资源，临时关一下模块，
+  下完再开回来即可。
+author: "小明（基于 ConnersHua Block Update.lpx 精简加固）"
 homepage: https://github.com/Tartarus2014/Loon-Script
 icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Apple.png
-scriptings:
-  # gdmf/gdmf-ados 更新检查：读请求体 AssetType，更新类拦、AI类放行
-  - http_request:
-      name: "屏蔽iOS更新检查目录"
-      script_url: https://cdn.jsdelivr.net/gh/LM-HK/egern-widgets@bc306b3b35811caf37df9e594e0c9f4e4d9c9eea/block-ios-update.js
-      timeout: 10
-      body_required: true
-      binary_body: true
-      max_size: 262144
-      match: ^https://gdmf(-ados)?\.apple\.com/v2/(assets|pmv)(\?.*)?$
 rules:
-  # 旧更新目录 mesu：只拦更新类 MobileAsset 路径，其他资产放行
-  - url_regex:
-      match: ^https?://mesu\.apple\.com/.*com_apple_MobileAsset_(SoftwareUpdate|OTARescueAsset)
-      policy: REJECT
-  # OTA下载通道：只拦更新包路径，运营商 carrierbundles/*.ipcc 与 AI 资产放行
-  - url_regex:
-      match: ^https?://(appldnld\.apple\.com|updates(-http)?\.cdn-apple\.com)/.*com_apple_MobileAsset_(SoftwareUpdate|OTARescueAsset)/
-      policy: REJECT
-  # 以下无其他服务的更新主机，整域REJECT（同平衡版v4保留项，撤gdmf整域+旁路）
+  # 核心更新检查铁闸（不靠 MITM，保证屏蔽绝不失效）
   - domain:
-      match: xp.apple.com
+      match: gdmf.apple.com
+      policy: REJECT
+  - domain:
+      match: gdmf-ados.apple.com
+      policy: REJECT
+  - domain:
+      match: gdmf.apple.com.akadns.net
       policy: REJECT
   - domain:
       match: gg.apple.com
-      policy: REJECT
-  - domain:
-      match: swscan.apple.com
-      policy: REJECT
-  - domain:
-      match: swdist.apple.com
-      policy: REJECT
-  - domain:
-      match: swcdn.apple.com
-      policy: REJECT
-  - domain:
-      match: swdownload.apple.com
-      policy: REJECT
-  - domain:
-      match: xp.apple.com.akadns.net
-      policy: REJECT
-  - domain:
-      match: xp.g.aaplimg.com
       policy: REJECT
   - domain:
       match: gg.apple.com.akadns.net
@@ -53,17 +34,14 @@ rules:
   - domain:
       match: gg.g.aaplimg.com
       policy: REJECT
-  - domain:
-      match: ns.itunes.apple.com
+  # 旧更新目录：只拦更新类 MobileAsset XML，其他资产放行
+  - url_regex:
+      match: ^https?://mesu\.apple\.com/.*com_apple_MobileAsset_(SoftwareUpdate|OTARescueAsset)
       policy: REJECT
-  - domain:
-      match: xp-cdn.apple.com
+  # OTA 更新包下载：只拦更新包路径，运营商 .ipcc 放行（明文 http 无需 MITM）
+  - url_regex:
+      match: ^https?://(appldnld\.apple\.com|updates(-http)?\.cdn-apple\.com)/.*com_apple_MobileAsset_(SoftwareUpdate|OTARescueAsset)/
       policy: REJECT
 mitm:
   hostnames:
-    - gdmf.apple.com
-    - gdmf-ados.apple.com
     - mesu.apple.com
-    - appldnld.apple.com
-    - updates.cdn-apple.com
-    - updates-http.cdn-apple.com
