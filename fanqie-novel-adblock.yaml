@@ -1,15 +1,7 @@
 # 基于 fmz200/wool_scripts 番茄小说模块（作者：奶思，GPL-3.0）强力适配，
 # 并参考可莉公开番茄规则的广告/日志域名。无配套脚本，纯规则+重写。
 name: 番茄小说去广告
-description: >-
-  强力版（2027-01-01 草稿，未上传）：开屏、章末、阅读底部、听书贴片/中断广告、
-  悬浮部件、福利标签、短剧/直播推广、广告素材与埋点日志一并拦截。
-  不用看视频无限听书靠的是拦掉听书中断广告的下发（穿山甲/snssdk 广告接口），
-  本版完整保留并加强这部分；正文与听书音频走的 fqnovel/snssdk/zijieapi/byteimg
-  核心域名不整域拦截，只拦精确广告主机，避免误杀阅读和听书。
-  副作用：金币/福利任务、短剧直播推广、活动弹窗可能空白或打不开，属预期。
-  已缓存广告必须卸载重装番茄（只清缓存不够），先装模块再重装 App，
-  连开两次冷启动，并确认阅读、听书连续播放正常。
+description: 强力去掉番茄广告，保留无限听书。
 author: "小明（原作者：奶思 · Egern adaptation: Egern Hub）"
 homepage: https://github.com/fmz200/wool_scripts
 icon: https://egern.pages.dev/assets/icons/fmz200/wool_scripts/Loon/plugin/split/partF/FanQieNovel.webp

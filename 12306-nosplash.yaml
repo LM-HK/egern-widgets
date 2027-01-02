@@ -1,5 +1,5 @@
 name: 12306去开屏（实验版）
-description: 实验版：开屏接口直接返回无广告，尝试让 App 跳过开屏直接进主界面。若开屏反而变长或 App 异常，换回 fmz200 原版 12306 模块即可。安装前先停用 fmz200 的 12306 模块，避免两个脚本同时拦截。
+description: 跳过12306开屏广告直进主界面。
 author: "小明（原脚本作者：kokoryh）"
 scriptings:
   - http_request:

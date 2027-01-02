@@ -1,5 +1,5 @@
 name: VPS 服务器监控
-description: RackNerd VPS 监控：通过 SSH 实时显示 CPU、内存、磁盘、流量、运行时长与 IP。玻璃透明版，默认无底框。
+description: 显示CPU、内存、磁盘、流量和运行时长。
 env_schema:
   SERVER_HOST:
     name: 服务器地址

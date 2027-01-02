@@ -1,12 +1,5 @@
 name: 腾讯体育去开屏
-description: >-
-  强力版（2027-01-01 抓包510+公开规则）：开屏+视频播放前贴片一起清。
-  抓包实测开屏素材走广点通 pgdt.gtimg.cn 预拉缓存（启动即拉多张大图），
-  贴片广告走 lives.l.qq.com 等 *.l.qq.com 下发、omex.tc.qq.com 素材；
-  贴片接口脚本本地回空 {}（不用 REJECT，避免播放器等约8秒广告超时），
-  fairplay.l.qq.com 是 VIP 播放授权不拦；广点通素材域名、SSP、广告统计整域 REJECT。
-  已缓存开屏必须先装模块、再卸载重装腾讯体育（只清缓存不够），连开两次冷启动，
-  并确认视频能正常播放。需开屏蔽 QUIC，否则 MITM 脚本可能不触发。
+description: 强力去掉开屏和播放前贴片广告。
 author: "小明（参考 Hey-sayiwanna 腾讯体育模块思路）"
 homepage: https://github.com/Hey-sayiwanna/TencentSports-Surge
 scriptings:

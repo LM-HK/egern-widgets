@@ -1,5 +1,5 @@
 name: 淘宝去广告
-description: 淘宝去广告与界面精简（移植自 xingjiu29 淘宝 Loon 插件）：开屏、首页金刚区图标栏与顶栏频道、信息流广告与营销卡片、消息页 AI 购物助手、购物车底部瀑布流、我的页、搜索页、商详页浮条、下单确认页轮播与顺手买、闪购页等。17 个开关在模块设置里调，默认全开。注：Loon 版里拦 QUIC 与非 TLS 的几条规则 Egern 写不出，已去掉；脚本本身不依赖它们。
+description: 去掉淘宝广告并精简界面。
 author: 杏九（Egern 移植）
 homepage: https://github.com/xingjiu29/Taobao
 compat_arguments:

@@ -1,6 +1,6 @@
 name: "IP 纯净度 · 透明版"
 
-description: "用 IPPure 检测出口 IP 的风险分、原生/广播、住宅/机房、地区和 ASN；glass 默认透明"
+description: 检测出口IP风险、类型和地区。
 
 author: "vfelix7 · glass fork"
 

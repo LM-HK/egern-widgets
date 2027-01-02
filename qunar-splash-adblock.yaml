@@ -1,13 +1,5 @@
 name: 去哪儿去开屏
-description: >-
-  强力版（2027-01-01 公开规则）：去哪儿旅行开屏广告强力清除。
-  公开模块（fmz200/奶思、blackmatrix7、墨鱼去开屏）一致确认开屏接口：
-  homefront.qunar.com/front/splash/ad、client.qunar.com/pitcher-proxy?qrt=p_splashAd、
-  qde.qunar.com/preload 预拉；脚本本地回空 {}（不用 REJECT，避免回落缓存开屏），
-  第三方开屏聚合 SDK（穿山甲、快手、广点通、友盟、亦帆等）整域 REJECT。
-  不拦 qunar.com 核心域名，机票/酒店/火车票/订单不受影响。
-  已缓存开屏必须先装模块、再卸载重装去哪儿（只清缓存不够），连开两次冷启动验证。
-  需开屏蔽 QUIC，否则 MITM 脚本可能不触发。
+description: 强力去掉去哪儿旅行开屏广告。
 author: "小明（原作者：奶思 · 参考 blackmatrix7/墨鱼公开规则）"
 homepage: https://github.com/fmz200/wool_scripts
 icon: https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/a1/67/72/a167724f-9cc7-8dc6-974f-0f78741077bf/AppIcon-0-0-1x_U007epad-0-1-85-220.png/512x512bb.jpg

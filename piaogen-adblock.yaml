@@ -1,5 +1,5 @@
 name: 票根去广告
-description: 温和版v3（2027-01-01 v2闪退修复：保留ads结构只清图片/跳转字段，非广告响应原样放行）：开屏是票根自有接口 pss.txffp.com/pss/app/common/appapi/ 下发的广告位配置预拉缓存（响应含 adArea/ads/picUrl，素材 pss.txffp.com/piaogen/images/advert/），本次冷启动亦帆/穿山甲均无现拉广告，只拦第三方 SDK 治不了。本版加响应脚本保留结构、只清自有广告位图片/跳转字段（其他业务响应原样放行，购票/订单/票夹不受影响），并拦广告素材路径；同时保留亦帆、穿山甲、京东联盟、友盟/埋点等全部拦截。已缓存开屏必须先装模块再卸载重装票根，连开两次冷启动验证。
+description: 去掉票根开屏广告，保留购票订单票夹。
 author: 小明
 icon: https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/ba/b5/73/bab573e9-7eb9-9c89-0781-6a4d86d5c107/AppIcon-0-0-1x_U007emarketing-0-3-0-85-220.png/512x512bb.jpg
 scriptings:

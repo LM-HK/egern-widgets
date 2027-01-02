@@ -1,11 +1,5 @@
 name: 中国电信去广告
-description: >-
-  强力版（2027-01-01 草稿，未上传）：用户标准是只要能打开看套餐剩余用量，其余都可以不要。
-  因此除 capp.189.cn 业务主机（只拦 queryMiniList 小程序营销列表）和未抓到的未知主机（用量/登录接口
-  不在 2027-01-01 抓包 500/501 里，不能误杀）外，已知广告、活动预拉、公告、首页图标、掌厅、
-  天翼云盘、开屏视频 license、埋点、第三方广告 SDK 全部拦截。副作用：首页图标/活动位/小程序/
-  云盘入口空白或打不开，属预期。已缓存开屏必须卸载重装（只清缓存不够），更新后连开两次冷启动，
-  并确认套餐剩余用量能正常显示；若用量也空白，说明用量接口在被拦主机里，需抓一次打开用量页的包再放行。
+description: 强力去掉电信广告，只保套餐剩余用量。
 author: "小明（原作者：奶思 · Egern adaptation: ErrBin）"
 homepage: https://github.com/fmz200/wool_scripts
 icon: https://egern.pages.dev/assets/icons/fmz200/wool_scripts/Loon/plugin/split/partZ/ChinaTelecom.webp

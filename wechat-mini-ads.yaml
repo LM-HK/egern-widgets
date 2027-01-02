@@ -12,9 +12,7 @@
 # 增强整理（小明自用）：原版一条不删 —— 6 条 rules、107 条 rewrites、8 条 body_rewrites、4 个脚本、86 个 MITM 域名全部保留；
 # 另加：肯德基+ / 肯德基自助 3 条（上游原为注释状态）、顺丰速运+ 积分星球/直播 2 条、滴滴出行小程序脚本 1 条，MITM 域名 86 → 92。
 name: 微信小程序去广告（增强版）
-description: 上游「微信小程序去广告」（奶思 / Egern Hub 适配）的完整自用增强版：原版 6 条 rules、107 条 rewrites、8 条 body_rewrites、
-  4 个脚本、86 个 MITM 域名一条不删；其上启用原版注释掉的肯德基+ / 肯德基自助 3 条规则、补顺丰速运+ 积分星球与直播广告位 2 条、
-  新增滴滴出行小程序去广告脚本（common.diditaxi.com.cn/common/v5），MITM 域名合计 92 个。
+description: 去掉微信小程序广告。
 author: '可莉🅥[https://gitlab.com/lodepuly/vpn_tool/-/blob/master/README.md], Repcz[https://github.com/Repcz] · Egern
   adaptation: Egern Hub · 增强整理: 小明'
 homepage: https://gitlab.com/lodepuly/vpn_tool/-/blob/master/README.md

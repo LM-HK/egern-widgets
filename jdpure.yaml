@@ -1,5 +1,5 @@
 name: 京东去广告
-description: 京东 + 京东外卖去广告与界面精简（移植自 Hey-sayiwanna JDPure v18）：开屏、首页/消息/我的页广告楼层、搜索热榜、秒送横幅、商品页红包黄条等。三个开关在模块设置里调；京东「设置 → 去广告设置」里也能改。注：Surge 版里拦 QUIC 与私有加密通道的几条规则 Egern 写不出，已去掉，脚本本身会关掉私有加密开关。
+description: 去掉京东和京东外卖广告并精简界面。
 author: Hey-sayiwanna（Egern 移植）
 homepage: https://github.com/Hey-sayiwanna/Surge-Modules
 compat_arguments:

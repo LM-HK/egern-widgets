@@ -1,5 +1,5 @@
 name: "📅 日历 / 老黄历 · 透明版"
-description: "日历 / 老黄历小组件：公历、农历、干支、宜忌、冲煞、节气与节日倒计时；glass 默认透明"
+description: 显示公历农历、宜忌节气和节日倒计时。
 author: "xcgtb · glass fork"
 homepage: "https://github.com/xcgtb/Egern-Widgets"
 icon: "calendar.circle.fill"

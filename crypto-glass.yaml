@@ -1,5 +1,5 @@
 name: "₿ 虚拟货币价格 · 透明版"
-description: "Binance 行情，无需 Key，默认 BTC、ETH、BNB 三个币种（最多 8 个），支持小/中/大尺寸与锁屏；glass 默认透明"
+description: 显示BTC、ETH、BNB等币价。
 author: "iBL3ND · glass fork"
 homepage: "https://github.com/IBL3ND/module"
 icon: "https://iili.io/KDiAbJS.png"

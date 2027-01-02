@@ -1,5 +1,5 @@
 name: "🌤️ 天气·晴雨（Open-Meteo）"
-description: "Aswoth 天气·晴雨透明版改版：核心天气改用 Open-Meteo（更接近苹果天气），AQI/预警/生活指数仍用中国天气网；默认惠山·无锡，glass 默认透明"
+description: 显示天气、空气质量和预警。
 author: "小龙女她爸 · Open-Meteo fork: mickeu"
 icon: "cloud.sun.fill"
 

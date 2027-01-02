@@ -1,5 +1,5 @@
 name: "📌 全国油价 · 透明版（无锡）"
-description: "全国油价小组件：92#/95#/98#/柴油实时价与调价倒计时；默认江苏·无锡，中石化官方价；glass 默认透明"
+description: 显示油价和调价倒计时。
 author: "mickeu · Egern adaptation: ErrBin · glass fork"
 homepage: "https://github.com/Aswoth/Egern--Widget"
 icon: "fuelpump.fill"

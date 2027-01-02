@@ -1,5 +1,5 @@
 name: "🌸 花云到期倒计时"
-description: "花云套餐到期倒计时：剩余天数、到期日、续费；订阅是阅后即焚链接，实时用量读不到，只显示倒计时；续费后在模块设置里改到期日即可"
+description: 显示花云剩余天数和到期日。
 author: "小明"
 homepage: "https://github.com/LM-HK/egern-widgets"
 icon: "hourglass"

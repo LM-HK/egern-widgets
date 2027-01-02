@@ -1,18 +1,5 @@
 name: 腾讯视频去广告
-description: >-
-  最强版v4（2027-01-02 抓包515后修订）：开屏时有时无、个人中心顶部广告一直有。
-  抓包515实测：i.video.qq.com 路径只有 "/"，GetPersonalCenterAdDataJ 等广告函数名只在
-  二进制请求体里，旧版按URL路径匹配永远不触发——本版脚本改为读请求体
-  （body_required+binary_body）命中广告专用函数才回空{}，核心函数原体放行。
-  另加 vip.video.qq.com 的 vip_ad_promotion 接口脚本回空（抓包515共12条）。
-  rdelivery.qq.com 与 iacc.qq.com 整域REJECT试用档保留（抓包515分别19/22条，
-  开屏素材靠 pgdt 预拉缓存、排期走 iacc/rdelivery；整域拦可能启动卡死/闪退，
-  异常立刻关模块或退回v3固定版5a43f6c4，注释掉两条即退v3强度）。
-  裸IP 119.29.29.98 抓包证实是HTTPDNS（/d），不要启用ip_cidr档。
-  先更新模块、再卸载重装腾讯视频，连开三次冷启动看开屏、个人中心连进两次看顶部广告，
-  播视频确认贴片消失、正片/登录/会员/观看历史正常。需开屏蔽QUIC。
-  不拦 getvinfo 正片、不整域拦 i.video.qq.com 与 config.ab.qq.com。
-  不要更新全部资源（花云阅后即焚），只更新腾讯视频这一个模块。
+description: 强力清除全部广告，只保看视频和直播。
 author: "小明（参考 Hey-sayiwanna / your98k 腾讯视频模块思路与域名清单，未复制其脚本）"
 homepage: https://github.com/Hey-sayiwanna/Surge-Modules
 icon: https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/99/5f/f2/995ff246-d5a4-25a1-6187-c6487b866dec/AppIcon-0-0-1x_U007epad-0-1-0-0-sRGB-85-220.png/512x512bb.jpg

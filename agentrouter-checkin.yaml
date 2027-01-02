@@ -1,5 +1,5 @@
 name: AgentRouter 签到
-description: 每天 09:00 自动登录 agentrouter.org 触发每日签到，签到后推送通知并显示剩余额度。账号填在模块设置里，只存在本机，不会上传。
+description: 每天自动签到并通知剩余额度。
 author: "ddgksf2013（Egern 移植：小明）"
 homepage: https://github.com/ddgksf2013/Scripts
 compat_arguments:
